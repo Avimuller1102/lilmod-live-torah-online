@@ -21,7 +21,7 @@ const CoursePage = () => {
   const [copied, setCopied] = useState(false);
   const course = data?.course;
   const teacher = data?.teacher?.id ? data.teacher : undefined;
-  useSeo(course ? course.title : 'Cours', course ? `${formatDayKey(localDateKey(course.start))} à ${timeLabel(course.start)}${teacher ? ` avec ${teacher.name}` : ''}. ${course.description || ''}` : undefined);
+  useSeo(course ? course.title : loading ? 'Cours' : 'Cours introuvable', course ? `${formatDayKey(localDateKey(course.start))} à ${timeLabel(course.start)}${teacher ? ` avec ${teacher.name}` : ''}. ${course.description || ''}` : undefined);
 
   if (loading)
     return (
@@ -33,7 +33,7 @@ const CoursePage = () => {
   if (error || !course)
     return (
       <div className="container-custom pb-20 pt-32">
-        <EmptyState title="Ce cours est introuvable">
+        <EmptyState heading title="Ce cours est introuvable">
           Il a peut-être été déplacé ou n'est pas encore publié. <Link to="/programme" className="font-semibold text-primary-700 underline">Voir le programme de la semaine</Link>.
         </EmptyState>
       </div>

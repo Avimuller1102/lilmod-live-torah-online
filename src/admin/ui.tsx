@@ -5,7 +5,7 @@ import { useDialog } from '@/hooks/useDialog';
 
 export function Panel({ title, actions, children, className = '' }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl border border-neutral-200 bg-white p-4 md:p-5 ${className}`}>
+    <section className={`min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 md:p-5 ${className}`}>
       {(title || actions) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           {title && <h2 className="font-display text-lg font-semibold text-neutral-950">{title}</h2>}

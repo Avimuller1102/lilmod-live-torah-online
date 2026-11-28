@@ -62,6 +62,8 @@ export async function runHourly(now = new Date()) {
     const site = (process.env.URL || 'https://lilmod.fr').replace(/\/$/, '');
     if (
       mailchimpConfigured() &&
+      // Brouillon quotidien seulement si l'équipe l'a demandé (sinon un brouillon Mailchimp par jour s'accumule)
+      (settings.daily.autoPrepare || settings.daily.autoSend) &&
       hourFrance === settings.daily.prepareHour &&
       !(await findComm(`daily:${today}`)) &&
       !(await buildDaily(today, site)).email.empty

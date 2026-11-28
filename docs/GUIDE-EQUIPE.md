@@ -41,6 +41,8 @@ Menu **Cours récurrents** : décrivez une fois les séances habituelles (ex. «
 
 **Recopier la semaine précédente** (dans Programme) duplique tous les cours de la semaine d'avant, en brouillon.
 
+**Importer** (dans Programme) : collez le programme tel quel — le texte de la newsletter ou le message WhatsApp (📅 *LUNDI 23.11*, 👤 intervenant, 🎧 18h30 (France), 📘 titre, 👉 lien). Si l'organisateur n'est pas indiqué, celui des semaines précédentes est repris pour chaque intervenant : vérifiez-le dans l'aperçu.
+
 ## 4. Les heures et les fuseaux
 
 - L'heure de référence est **l'heure de France**. Partout (site, e-mails, WhatsApp), l'heure d'Israël est indiquée entre parenthèses : « 17h00 (18h00 Israël) ».
@@ -64,6 +66,9 @@ Dans la fiche d'un cours, la case **« Lien public »** :
 
 Menu **Newsletter** : aperçu de l'e-mail généré à partir des cours publiés.
 
+- **Affiche de la semaine** (colonne de droite) : dessinée automatiquement au modèle LILMOD (bandeau orange, colonnes du dimanche au vendredi). « Mettre en haut de la newsletter » l'ajoute en haut de l'e-mail ; « Télécharger en JPG / PNG » pour WhatsApp et Instagram. Après une modification de cours, cliquez de nouveau pour la mettre à jour.
+- L'objet de l'e-mail est le titre réglé dans Paramètres (sans la paracha). Chaque « Envoyer un test » remet le brouillon Mailchimp à jour.
+
 - **Tant que Mailchimp n'est pas connecté** : « Copier le HTML », puis dans Mailchimp créez une campagne, ajoutez un bloc **Code** et collez.
 - **Une fois connecté** : « Créer le brouillon », puis « Envoyer un test » (uniquement vers les adresses de test).
 - **Envoi réel** : réservé aux administrateurs, après avoir **autorisé les envois réels** dans Paramètres, et en tapant **ENVOYER**. Un même e-mail ne peut pas partir deux fois.
@@ -84,7 +89,11 @@ WhatsApp n'autorise pas les sites à publier automatiquement dans un groupe : l'
 - **Intervenants** : nom, photo, domaines, présentation. N'écrivez que des informations vérifiées.
 - **Séries** : un titre, un enseignant, des mots-clés présents dans les titres des vidéos (ou une playlist YouTube).
 
-## 10. Comptes et sécurité
+## 10. E-mail du jour
+
+Par défaut, aucun brouillon quotidien n'est créé dans Mailchimp. Pour en recevoir un chaque matin, cochez dans Paramètres « Préparer chaque matin un brouillon Mailchimp de l'e-mail du jour ».
+
+## 11. Comptes et sécurité
 
 - Compte principal : identifiant `admin`, mot de passe défini dans Netlify (`ADMIN_PASSWORD`).
 - Paramètres → **Comptes de l'équipe** : créer des comptes **éditeur** (programme, messages, tests) ou **administrateur**.

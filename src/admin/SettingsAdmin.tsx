@@ -134,6 +134,10 @@ export default function SettingsAdmin({ session }: { session: Session }) {
             </Field>
             <Field label="E-mail du jour : envoyé à" htmlFor="d-send"><input id="d-send" type="time" className="field" value={form.daily.sendTime} onChange={(e) => set('daily.sendTime', e.target.value)} /></Field>
           </div>
+          <label className="mt-4 flex items-start gap-2 text-sm text-neutral-700">
+            <input type="checkbox" className="mt-1" checked={!!form.daily.autoPrepare} onChange={(e) => set('daily.autoPrepare', e.target.checked)} />
+            <span>Préparer chaque matin un brouillon Mailchimp de l'e-mail du jour (rien n'est envoyé sans validation).</span>
+          </label>
           <div className="mt-4">
             <Field label="Titre de la newsletter hebdomadaire" htmlFor="w-title"><input id="w-title" className="field" value={form.weekly.title || ''} onChange={(e) => set('weekly.title', e.target.value)} /></Field>
           </div>

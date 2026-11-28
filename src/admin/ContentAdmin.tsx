@@ -276,12 +276,12 @@ function Videos() {
                   <p className="text-xs text-neutral-500">{formatShortDate(v.publishedAt)} · {v.categories.map((c: string) => CATEGORIES.find((x) => x.id === c)?.label).join(', ') || 'sans thème'}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     <label className="sr-only" htmlFor={`vt-${v.id}`}>Intervenant</label>
-                    <select id={`vt-${v.id}`} className="field h-9 w-auto py-0 text-sm" value={v.teacherId} onChange={(e) => patch(v.id, { teacherId: e.target.value })}>
+                    <select id={`vt-${v.id}`} className="field h-9 w-auto max-w-full py-0 text-sm" value={v.teacherId} onChange={(e) => patch(v.id, { teacherId: e.target.value })}>
                       <option value="">Intervenant ?</option>
                       {(t?.items || []).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
                     </select>
                     <label className="sr-only" htmlFor={`vs-${v.id}`}>Série</label>
-                    <select id={`vs-${v.id}`} className="field h-9 w-auto py-0 text-sm" value={v.seriesId} onChange={(e) => patch(v.id, { seriesId: e.target.value })}>
+                    <select id={`vs-${v.id}`} className="field h-9 w-auto max-w-full py-0 text-sm" value={v.seriesId} onChange={(e) => patch(v.id, { seriesId: e.target.value })}>
                       <option value="">Pas de série</option>
                       {(s?.items || []).map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}
                     </select>

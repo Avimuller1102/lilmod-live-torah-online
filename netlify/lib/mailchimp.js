@@ -90,6 +90,13 @@ export async function updateDraftCampaign(id, { subject, previewText, html }) {
   return true;
 }
 
+/** Téléverse une image (base64) dans la bibliothèque Mailchimp et renvoie son adresse publique. */
+export async function uploadImage(name, base64) {
+  const file = await mc('/file-manager/files', { method: 'POST', body: { name, file_data: base64 } });
+  if (!file?.full_size_url) throw new Error('Mailchimp : image non enregistrée.');
+  return file.full_size_url;
+}
+
 export async function lastSentCampaign() {
   const list = await mc('/campaigns?status=sent&sort_field=send_time&sort_dir=DESC&count=1&fields=campaigns.id,campaigns.send_time,campaigns.settings.subject_line');
   const campaign = list.campaigns?.[0];

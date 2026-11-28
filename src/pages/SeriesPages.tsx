@@ -55,7 +55,7 @@ export const SeriesPage = () => {
   const { data, loading } = useCatalog();
   const series = data?.series.find((s) => s.id === id);
   const teacher = teacherById(data?.teachers, series?.teacherId);
-  useSeo(series?.title || 'Série', series ? `${series.title}${teacher ? ` — ${teacher.name}` : ''}. ${series.description || ''}` : undefined);
+  useSeo(series?.title || (loading ? 'Série' : 'Série introuvable'), series ? `${series.title}${teacher ? ` — ${teacher.name}` : ''}. ${series.description || ''}` : undefined);
   const episodes = (data?.videos || [])
     .filter((v) => v.seriesId === id)
     .sort((a, b) => (a.episode ?? 0) - (b.episode ?? 0) || a.publishedAt.localeCompare(b.publishedAt));
@@ -64,7 +64,7 @@ export const SeriesPage = () => {
   if (!series)
     return (
       <div className="container-custom pb-20 pt-32">
-        <EmptyState title="Série introuvable"><Link to="/series" className="font-semibold text-primary-700 underline">Voir toutes les séries</Link></EmptyState>
+        <EmptyState heading title="Série introuvable"><Link to="/series" className="font-semibold text-primary-700 underline">Voir toutes les séries</Link></EmptyState>
       </div>
     );
 

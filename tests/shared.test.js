@@ -117,6 +117,9 @@ test('messages WhatsApp et e-mails depuis les cours, sans les annulés', () => {
   assert.deepEqual(e.courseIds, ['a']);
   assert.match(e.html, /\*\|UNSUB\|\*/);
   assert.match(e.html, /Paracha Vayets/);
+  assert.doesNotMatch(e.subject, /Paracha/, "objet : titre seul");
+  assert.match(e.html, /<!--lilmod:corps-->/, 'repère du rectificatif présent');
+  assert.doesNotMatch(e.html, /Le programme complet et les horaires/, 'lien retiré à la demande');
   assert.equal(emailDaily(courses, { ...opts, dayKey: '2026-11-17' }).empty, true);
 });
 

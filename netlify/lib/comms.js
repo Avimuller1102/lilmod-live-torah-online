@@ -14,6 +14,7 @@ import { isPublicCourse, makeId } from '../../shared/programme.js';
 import { emailDaily, emailWeekly, whatsappDaily, whatsappWeekly } from '../../shared/messages.js';
 import { getComms, getCourses, getSettings, getTeachers, log, saveComms } from './data.js';
 import * as mailchimp from './mailchimp.js';
+import { readJSON, writeJSON } from './store.js';
 
 export async function fetchParasha(dayKey) {
   try {
@@ -77,6 +78,30 @@ export async function findComm(key, channel = 'email') {
  * Action e-mail : 'draft' (crée le brouillon Mailchimp), 'test' (envoi de test aux
  * adresses de test), 'schedule' (programmation) ou 'send' (envoi immédiat).
  */
+/**
+ * Les images téléversées sur le site (affiche de la semaine…) sont recopiées chez Mailchimp :
+ * l'e-mail reste lisible même si le site est momentanément indisponible. Copie mémorisée.
+ */
+async function hostImagesOnMailchimp(html, site) {
+  const base = String(site || '').replace(/\/$/, '');
+  const ids = [...new Set([...html.matchAll(/\/api\/v1\/media\/([a-zA-Z0-9_-]+)/g)].map((m) => m[1]))];
+  for (const id of ids) {
+    try {
+      const media = await readJSON(`media-${id}`);
+      if (!media?.data) continue;
+      if (!media.mailchimpUrl) {
+        const ext = media.type === 'image/png' ? 'png' : media.type === 'image/webp' ? 'webp' : 'jpg';
+        media.mailchimpUrl = await mailchimp.uploadImage(`lilmod-${id}.${ext}`, media.data);
+        await writeJSON(`media-${id}`, media);
+      }
+      html = html.split(`${base}/api/v1/media/${id}`).join(media.mailchimpUrl).split(`/api/v1/media/${id}`).join(media.mailchimpUrl);
+    } catch {
+      /* en cas d'échec, l'image reste servie par le site */
+    }
+  }
+  return html;
+}
+
 export async function emailAction({ kind, period, action, sendAt, confirm, testEmails, user, site, correctionNote }) {
   if (!mailchimp.mailchimpConfigured()) {
     throw Object.assign(
@@ -107,9 +132,10 @@ export async function emailAction({ kind, period, action, sendAt, confirm, testE
   }
 
   const subject = correctionNote ? `[Rectificatif] ${built.email.subject}` : built.email.subject;
-  const html = correctionNote
-    ? built.email.html.replace('<tr><td class="pad" style="padding:28px 32px">', `<tr><td class="pad" style="padding:28px 32px"><p style="background:#FFF4D6;border:1px solid #E8C76D;border-radius:8px;padding:12px 14px;font-size:14px"><strong>Rectificatif :</strong> ${correctionNote.replace(/[<>&]/g, '')}</p>`)
+  let html = correctionNote
+    ? built.email.html.replace('<!--lilmod:corps-->', `<p style="margin:18px 0 0;background:#FFF4D6;border:1px solid #E8C76D;border-radius:8px;padding:12px 14px;font-size:14px"><strong>Rectificatif :</strong> ${correctionNote.replace(/[<>&]/g, '')}</p>`)
     : built.email.html;
+  html = await hostImagesOnMailchimp(html, site);
 
   const record = existing || {
     id: makeId('com'),

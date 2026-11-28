@@ -116,7 +116,7 @@ ${subtitle ? `<p style="margin:10px 0 0;font-size:15px;color:#E8C76D">${escapeHt
 <tr><td style="height:6px;background:#CFA653;background-image:linear-gradient(90deg,#9A722B,#E8C76D,#9A722B);font-size:0;line-height:0">&nbsp;</td></tr>
 <tr><td style="height:18px;font-size:0;line-height:0">&nbsp;</td></tr>
 ${posterUrl ? `<tr><td align="center" style="padding:0 0 18px"><img src="${escapeHtml(posterUrl)}" width="600" alt="Programme de la semaine" style="display:block;width:100%;max-width:600px;height:auto"></td></tr>` : ''}
-<tr><td class="pad" style="padding:0 24px">${body}</td></tr>
+<tr><td class="pad" style="padding:0 24px"><!--lilmod:corps-->${body}</td></tr>
 <tr><td align="center" class="pad" style="padding:26px 24px;border-top:1px solid ${COLORS.line}">
 <p style="margin:0 0 4px;font-size:22px;font-weight:bold;color:#25D366">WhatsApp</p>
 <p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:${COLORS.text}">LILMOD diffuse chaque jour les cours du jour sur WhatsApp.<br>Retrouvez toutes les infos sur le groupe.</p>

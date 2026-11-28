@@ -9,7 +9,7 @@ export const DEFAULT_SETTINGS = {
   donateUrl: 'https://www.jgive.com/new/en/ils/donation-targets/166202',
   contactEmail: 'aaronbotbol@gmail.com',
   mailchimp: { audienceId: '', fromName: 'LILMOD', replyTo: '', dailyTag: '', weeklyTag: '', testEmails: [] },
-  daily: { prepareHour: 7, sendTime: '08:00', autoSend: false },
+  daily: { prepareHour: 7, sendTime: '08:00', autoSend: false, autoPrepare: false },
   weekly: { sendDay: 0, sendTime: '09:00', title: 'Programme de la semaine LILMOD et Midreshet Yehouda-Manitou', posters: {} },
   // Aucun envoi réel vers les abonnés tant que ce verrou n'est pas levé explicitement.
   liveSendingEnabled: false,

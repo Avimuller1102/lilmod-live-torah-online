@@ -20,7 +20,7 @@ export function useNow(intervalMs = 60_000) {
 }
 
 const UpNext = () => {
-  const { data, loading } = useProgramme();
+  const { data, loading, error } = useProgramme();
   const settings = usePublicSettings();
   const now = useNow();
   const { live, today, later } = useMemo(() => {
@@ -68,7 +68,16 @@ const UpNext = () => {
             </Carousel>
           )}
 
-          {!loading && list.length === 0 && (
+          {!loading && error && list.length === 0 && (
+            <EmptyState icon={<CalendarDays className="h-6 w-6" />} title="Le programme est momentanément indisponible">
+              <p>
+                Les horaires et les liens restent disponibles sur{' '}
+                <a href={settings.whatsappGroupUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary-700 underline">le groupe WhatsApp</a>. Merci de réessayer dans quelques minutes.
+              </p>
+            </EmptyState>
+          )}
+
+          {!loading && !error && list.length === 0 && (
             <EmptyState icon={<CalendarDays className="h-6 w-6" />} title="Le prochain programme sera bientôt publié">
               <p>
                 Pour recevoir les horaires et les liens dès leur publication, rejoignez{' '}

@@ -19,7 +19,7 @@ const VideoPage = () => {
   const video = data?.videos.find((v) => v.id === id);
   const teacher = teacherById(data?.teachers, video?.teacherId);
   const series = data?.series.find((s) => s.id === video?.seriesId);
-  useSeo(video?.title || 'Cours en vidéo', video ? `${teacher ? `${teacher.name} — ` : ''}${video.excerpt || video.title}` : undefined);
+  useSeo(video?.title || (loading ? 'Cours en vidéo' : 'Vidéo introuvable'), video ? `${teacher ? `${teacher.name} — ` : ''}${video.excerpt || video.title}` : undefined);
 
   const { prev, next, related } = useMemo(() => {
     if (!video || !data) return { prev: undefined, next: undefined, related: [] };
@@ -41,7 +41,7 @@ const VideoPage = () => {
   if (!video)
     return (
       <div className="container-custom pb-20 pt-32">
-        <EmptyState title="Cette vidéo est introuvable">
+        <EmptyState heading title="Cette vidéo est introuvable">
           Elle n'est peut-être pas encore indexée. <a className="font-semibold text-primary-700 underline" href={`https://www.youtube.com/watch?v=${encodeURIComponent(id)}`} target="_blank" rel="noopener noreferrer">La regarder sur YouTube</a> ou <Link to="/cours" className="font-semibold text-primary-700 underline">parcourir la bibliothèque</Link>.
         </EmptyState>
       </div>

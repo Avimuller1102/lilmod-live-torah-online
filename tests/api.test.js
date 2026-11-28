@@ -27,6 +27,7 @@ globalThis.fetch = async (url, opts = {}) => {
     if (u.includes('/segments')) return new Response(JSON.stringify({ segments: [{ id: 77, name: 'quotidien' }] }));
     if (u.endsWith('/campaigns') && opts.method === 'POST') return new Response(JSON.stringify({ id: 'camp1', web_id: 1 }));
     if (u.includes('/campaigns/camp1?fields=status')) return new Response(JSON.stringify({ status: 'save' }));
+    if (u.endsWith('/file-manager/files')) return new Response(JSON.stringify({ full_size_url: 'https://mcusercontent.com/test/affiche.png' }));
     return new Response('{}');
   }
   return realFetch(url, opts);
@@ -258,4 +259,18 @@ test('photo téléversée et servie', async () => {
   const res = await api(new Request(`https://lilmod.fr${up.data.url}`));
   assert.equal(res.headers.get('content-type'), 'image/png');
   assert.equal((await A('POST', '/media', { dataUrl: 'data:text/html;base64,PHNjcmlwdD4=' })).status, 400);
+
+  // L'affiche de la newsletter est recopiée chez Mailchimp (e-mail lisible même si le site tombe)
+  const week = addDaysToKey(weekOf(new Date()).start, 21);
+  const { data: st } = await A('GET', '/settings');
+  await A('PUT', '/settings', { weekly: { ...st.settings.weekly, posters: { [week]: up.data.url } }, mailchimp: { ...st.settings.mailchimp, audienceId: 'aud1', testEmails: ['test@example.com'] } });
+  process.env.MAILCHIMP_API_KEY = 'testkey-us21';
+  mailchimpCalls.length = 0;
+  const r = await A('POST', '/comms/email', { kind: 'weekly', period: week, action: 'draft' });
+  delete process.env.MAILCHIMP_API_KEY;
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.ok(mailchimpCalls.some((c) => c.url.endsWith('/file-manager/files')), 'affiche téléversée chez Mailchimp');
+  const content = mailchimpCalls.find((c) => c.url.endsWith('/content') && c.method === 'PUT');
+  assert.match(content.body, /mcusercontent\.com\/test\/affiche\.png/);
+  assert.doesNotMatch(content.body, /\/api\/v1\/media\//);
 });

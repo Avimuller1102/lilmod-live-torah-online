@@ -58,7 +58,7 @@ export const TeacherPage = () => {
   const { data: prog } = useProgramme();
   const now = useNow();
   const teacher = data?.teachers.find((t) => t.id === id);
-  useSeo(teacher?.name || 'Intervenant', teacher ? `${teacher.name}${teacher.specialty ? ` — ${teacher.specialty}` : ''}. Cours en direct et replays sur LILMOD.` : undefined);
+  useSeo(teacher?.name || (loading ? 'Intervenant' : 'Intervenant introuvable'), teacher ? `${teacher.name}${teacher.specialty ? ` — ${teacher.specialty}` : ''}. Cours en direct et replays sur LILMOD.` : undefined);
   const videos = (data?.videos || []).filter((v) => v.teacherId === id);
   const series = (data?.series || []).filter((s) => s.teacherId === id && (data?.videos || []).some((v) => v.seriesId === s.id));
   const upcoming = (prog?.courses || []).filter((c) => c.teacherId === id && ['upcoming', 'live'].includes(courseTiming(c, now)));
@@ -67,7 +67,7 @@ export const TeacherPage = () => {
   if (!teacher)
     return (
       <div className="container-custom pb-20 pt-32">
-        <EmptyState title="Intervenant introuvable"><Link to="/intervenants" className="font-semibold text-primary-700 underline">Voir tous les intervenants</Link></EmptyState>
+        <EmptyState heading title="Intervenant introuvable"><Link to="/intervenants" className="font-semibold text-primary-700 underline">Voir tous les intervenants</Link></EmptyState>
       </div>
     );
 

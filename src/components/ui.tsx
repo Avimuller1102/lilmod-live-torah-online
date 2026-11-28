@@ -189,11 +189,12 @@ export function VideoCard({ video, teacher, priority = false }: { video: Video; 
 
 /* États --------------------------------------------------------------- */
 
-export function EmptyState({ icon, title, children }: { icon?: ReactNode; title: string; children?: ReactNode }) {
+export function EmptyState({ icon, title, children, heading }: { icon?: ReactNode; title: string; children?: ReactNode; heading?: boolean }) {
+  const Title = heading ? 'h1' : 'p';
   return (
     <div className="rounded-2xl border border-dashed border-neutral-300 bg-white/70 px-6 py-10 text-center">
       {icon && <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-accent-50 text-accent-700">{icon}</div>}
-      <p className="font-display text-lg font-semibold text-neutral-900">{title}</p>
+      <Title className="font-display text-lg font-semibold text-neutral-900">{title}</Title>
       {children && <div className="mx-auto mt-2 max-w-md text-sm text-neutral-600">{children}</div>}
     </div>
   );

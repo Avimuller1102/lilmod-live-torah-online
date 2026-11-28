@@ -117,6 +117,7 @@ export const settingsSchema = z.object({
       prepareHour: z.number().int().min(0).max(23).default(7),
       sendTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).default('08:00'),
       autoSend: z.boolean().default(false),
+      autoPrepare: z.boolean().default(false),
     })
     .default({}),
   weekly: z
