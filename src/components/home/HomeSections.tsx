@@ -2,6 +2,7 @@
  * Accueil — sections alimentées par les données réelles :
  * aperçu de la semaine, derniers replays, thèmes, intervenants, communauté.
  */
+import Carousel from '@/components/Carousel';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, CalendarDays, Mail, MessageCircle } from 'lucide-react';
@@ -43,12 +44,12 @@ export function WeekPreview() {
           }
         />
         <h2 id="semaine-title" className="sr-only">Aperçu du programme</h2>
-        <ol className="carousel-lg lg:grid-cols-7 lg:gap-3">
+        <Carousel as="ol" label="Jours de la semaine" lg="calc((100% - 3.75rem) / 4)" sm="calc((100% - 2rem) / 3)">
           {week.days.map((day, i) => {
             const list = byDay.get(day) || [];
             const isToday = day === today;
             return (
-              <li key={day} className={`rounded-2xl border p-4 ${isToday ? 'border-accent-300 bg-accent-50/60' : 'border-neutral-200/80 bg-white'}`}>
+              <li key={day} className={`rounded-2xl border p-4 lg:p-5 ${isToday ? 'border-accent-300 bg-accent-50/60' : 'border-neutral-200/80 bg-white'}`}>
                 <p className={`text-sm font-bold ${isToday ? 'text-accent-700' : 'text-neutral-900'}`}>
                   {WEEKDAYS_FR[i]} {isToday && <span className="font-medium">· aujourd'hui</span>}
                 </p>
@@ -60,9 +61,9 @@ export function WeekPreview() {
                     {list.map((c) => (
                       <li key={c.id}>
                         <Link to={`/programme/${c.id}`} className="block rounded-lg hover:text-primary-700">
-                          <span className="text-xs font-bold text-primary-700">{localTime(c.start).replace(':', 'h')}</span>
-                          <span className="line-clamp-2 text-sm font-medium leading-snug text-neutral-900">{c.title}</span>
-                          <span className="text-xs text-neutral-500">{teacherById(teachers, c.teacherId)?.shortName || teacherById(teachers, c.teacherId)?.name}</span>
+                          <span className="text-xs font-bold text-primary-700 lg:text-sm">{localTime(c.start).replace(':', 'h')}</span>
+                          <span className="line-clamp-3 text-sm font-medium leading-snug text-neutral-900 lg:text-[15px]">{c.title}</span>
+                          <span className="text-xs text-neutral-500 lg:text-sm">{teacherById(teachers, c.teacherId)?.shortName || teacherById(teachers, c.teacherId)?.name}</span>
                         </Link>
                       </li>
                     ))}
@@ -71,7 +72,7 @@ export function WeekPreview() {
               </li>
             );
           })}
-        </ol>
+        </Carousel>
       </div>
     </section>
   );
@@ -81,7 +82,7 @@ export function WeekPreview() {
 
 export function LatestReplays() {
   const { data, loading } = useCatalog();
-  const videos = (data?.videos || []).slice(0, 8);
+  const videos = (data?.videos || []).slice(0, 12);
   if (!loading && !videos.length) return null;
   return (
     <section id="videos" aria-labelledby="replays-title" className="section-padding bg-white">
@@ -98,9 +99,9 @@ export function LatestReplays() {
           }
         />
         <h2 id="replays-title" className="sr-only">Derniers replays</h2>
-        <div className="carousel-sm sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-          {loading ? <CardSkeleton count={4} video /> : videos.map((v, i) => <VideoCard key={v.id} video={v} teacher={teacherById(data?.teachers, v.teacherId)} priority={i < 2} />)}
-        </div>
+        <Carousel label="Derniers replays">
+          {loading ? <CardSkeleton count={4} video /> : videos.map((v, i) => <VideoCard key={v.id} video={v} teacher={teacherById(data?.teachers, v.teacherId)} priority={i < 3} />)}
+        </Carousel>
       </div>
     </section>
   );

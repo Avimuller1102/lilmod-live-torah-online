@@ -2,6 +2,7 @@
  * Accueil — « Les prochains cours » : cours en direct, cours du jour et à venir.
  * Données réelles du programme publié ; rafraîchissement de l'état chaque minute.
  */
+import Carousel from '@/components/Carousel';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarDays } from 'lucide-react';
@@ -30,11 +31,11 @@ const UpNext = () => {
     return {
       live,
       today: upcoming.filter((c) => localDateKey(c.start) === todayKey),
-      later: upcoming.filter((c) => localDateKey(c.start) !== todayKey).slice(0, 6),
+      later: upcoming.filter((c) => localDateKey(c.start) !== todayKey).slice(0, 12),
     };
   }, [data, now]);
   const teachers = data?.teachers || [];
-  const list = [...live, ...today, ...later].slice(0, 6);
+  const list = [...live, ...today, ...later].slice(0, 12);
 
   return (
     <section id="prochains-cours" aria-labelledby="prochains-cours-title" className="relative z-10 -mt-10 pb-6 md:-mt-16">
@@ -60,11 +61,11 @@ const UpNext = () => {
           )}
 
           {!loading && list.length > 0 && (
-            <div className="carousel-sm sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+            <Carousel label="Prochains cours">
               {list.map((c) => (
                 <CourseCard key={c.id} course={c} teacher={teacherById(teachers, c.teacherId)} now={now} />
               ))}
-            </div>
+            </Carousel>
           )}
 
           {!loading && list.length === 0 && (

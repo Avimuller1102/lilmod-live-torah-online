@@ -279,6 +279,47 @@
     position: relative;
   }
 
+  /* Carrousel à toutes les tailles (comme sur mobile) ; flèches sur ordinateur (composant Carousel) */
+  .carousel-all {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    margin-inline: -1.25rem;
+    padding: 0.25rem 1.25rem 1rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .carousel-all::-webkit-scrollbar {
+    display: none;
+  }
+  .carousel-all > * {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+  }
+  /* cartes de même hauteur dans une rangée */
+  .carousel-all > .h-full {
+    height: auto;
+  }
+  @media (min-width: 640px) {
+    .carousel-all > * {
+      flex-basis: var(--cw-sm, 48%);
+    }
+  }
+  @media (min-width: 1024px) {
+    .carousel-all {
+      gap: 1.25rem;
+      margin-inline: 0;
+      padding-inline: 0;
+      scroll-padding-inline: 0;
+    }
+    .carousel-all > * {
+      flex-basis: var(--cw-lg, 31.5%);
+    }
+  }
+
   /* Carrousel horizontal sur mobile, grille au-delà */
   .carousel-sm,
   .carousel-lg {
