@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MapPin, Plane, Quote } from 'lucide-react';
 import { SOCIAL_LINKS, TESTIMONIALS } from '@/lib/constants';
+import Carousel from '@/components/Carousel';
 
 const initials = (name: string) =>
   name
@@ -62,7 +63,7 @@ const Testimonials = () => {
           </p>
         </div>
 
-        <ul className="carousel-lg lg:grid-cols-3 lg:gap-6">
+        <Carousel as="ul" label="Témoignages" lg="calc((100% - 1.25rem) / 2)" sm="calc((100% - 1.25rem) / 2)">
           {TESTIMONIALS.map((testimonial, index) => (
             <li
               key={testimonial.id}
@@ -71,12 +72,12 @@ const Testimonials = () => {
               }`}
               style={{ transitionDelay: `${120 + index * 90}ms` }}
             >
-              <figure className="flex h-full flex-col rounded-2xl border border-neutral-200/80 bg-white p-6 text-neutral-800 shadow-[0_24px_60px_-40px_rgba(16,36,61,0.45)] md:p-8">
+              <figure className="flex h-full flex-col rounded-2xl border border-neutral-200/80 bg-white p-6 text-neutral-800 shadow-[0_24px_60px_-40px_rgba(16,36,61,0.45)] md:p-8 lg:p-10">
                 <Quote className="h-8 w-8 text-accent-400" aria-hidden="true" />
-                <p className="mt-4 font-display text-lg font-semibold leading-snug text-primary-900 md:text-xl">
+                <p className="mt-4 font-display text-lg font-semibold leading-snug text-primary-900 md:text-xl lg:text-2xl">
                   {quoted(testimonial.highlight)}
                 </p>
-                <blockquote className="mt-4 flex-1 text-[15px] leading-7 text-neutral-600">
+                <blockquote className="mt-4 flex-1 text-[15px] leading-7 text-neutral-600 lg:text-[17px] lg:leading-8">
                   <p>{quoted(testimonial.quote)}</p>
                 </blockquote>
                 <figcaption className="mt-7 flex items-center gap-4 border-t border-neutral-100 pt-6">
@@ -99,7 +100,7 @@ const Testimonials = () => {
               </figure>
             </li>
           ))}
-        </ul>
+        </Carousel>
 
         <div
           className={`mt-12 flex flex-col items-center gap-4 text-center transition-all delay-300 duration-500 ${

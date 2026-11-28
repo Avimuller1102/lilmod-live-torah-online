@@ -2,6 +2,7 @@
  * LILMOD - Audio Library / Podcast
  */
 
+import Carousel from '@/components/Carousel';
 import { useEffect, useRef, useState } from 'react';
 import { Calendar, Clock, ExternalLink, Headphones, Loader2, Music2 } from 'lucide-react';
 import { IMAGES, SOCIAL_LINKS } from '@/lib/constants';
@@ -115,7 +116,7 @@ const AudioLibrary = () => {
         )}
 
         {!loadingEpisodes && episodes.length > 0 && (
-          <div className="carousel-sm sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          <Carousel label="Épisodes du podcast">
             {episodes.map((episode, index) => (
               <a
                 key={episode.id}
@@ -155,7 +156,7 @@ const AudioLibrary = () => {
                 </div>
               </a>
             ))}
-          </div>
+          </Carousel>
         )}
       </div>
     </section>

@@ -157,7 +157,7 @@ export function TeachersStrip() {
           }
         />
         <h2 id="intervenants-title" className="sr-only">Intervenants</h2>
-        <ul className="grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-4 lg:grid-cols-6">
+        <ul className="grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-4 lg:hidden">
           {teachers.map((t) => (
             <li key={t.id}>
               <Link to={`/intervenants/${t.id}`} className="group block text-center">
@@ -176,6 +176,29 @@ export function TeachersStrip() {
             </li>
           ))}
         </ul>
+        <div className="hidden lg:block">
+          <Carousel as="ul" label="Intervenants" lg="calc((100% - 5rem) / 5)">
+            {teachers.map((t) => (
+              <li key={t.id}>
+                <Link to={`/intervenants/${t.id}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white transition-shadow hover:shadow-[0_18px_40px_-28px_rgba(16,36,61,0.45)]">
+                  <span className="block aspect-[4/5] overflow-hidden bg-neutral-100">
+                    {t.photo ? (
+                      <img src={t.photo} alt="" loading="lazy" decoding="async" width={240} height={300} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary-700 to-primary-900">
+                        <TeacherAvatar teacher={t} size={96} />
+                      </span>
+                    )}
+                  </span>
+                  <span className="flex flex-1 flex-col p-4">
+                    <span className="font-display text-lg font-semibold leading-snug text-neutral-950 group-hover:text-primary-700">{t.name}</span>
+                    {t.specialty && <span className="mt-1 text-sm text-accent-700">{t.specialty}</span>}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </Carousel>
+        </div>
       </div>
     </section>
   );
