@@ -164,3 +164,13 @@ test('heure de France en premier, heure d’Israël entre parenthèses', async (
   // fin mars : la France n'a pas encore changé d'heure, Israël si → 2 h d'écart
   assert.equal(timeLabel(zonedTimeToUtc('2026-03-28', '17:00', TZ_FRANCE).toISOString()), '17h00 (19h00 Israël)');
 });
+
+test('envoi du mercredi : mise en forme des titres YouTube', async () => {
+  const { formatVideoTitle, youtubeId } = await import('../shared/chabbat.js');
+  const { SEED_TEACHERS } = await import('../shared/catalog.js');
+  const f = (t) => formatVideoTitle(t, { teachers: SEED_TEACHERS });
+  assert.deepEqual(f('Rav Fiszon- Parachat Vayichlah, Yaakov et Israël- 16.11.21'), { teacher: 'Rav Eytan Fiszon', text: 'Parachat Vayichlah : « Yaakov et Israël » (16.11.21)' });
+  assert.equal(f('HBG- Dr Michael Gross- Haftara Vayclah -Ovadia,  chap. 1"YAAKOV ET ESSAV"-17.11.21').teacher, 'Dr Michael Gross');
+  assert.equal(f('Rav Shmouel Ouziel- PARACHAT HACHAVOUA - PARACHA VAYICHLAH- 30.11.23').text, 'Parachat Hachavoua – Paracha Vayichlah (30.11.23)');
+  assert.equal(youtubeId('https://youtube.com/live/e40jGJgnlzE'), 'e40jGJgnlzE');
+});

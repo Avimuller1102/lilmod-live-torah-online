@@ -59,9 +59,9 @@ export async function buildDaily(dayKey, site) {
   return { key: `daily:${day}`, dayKey: day, courses, email: emailDaily(courses, opts), whatsapp: whatsappDaily(courses, opts) };
 }
 
-const FINAL = new Set(['scheduled', 'sent', 'sending']);
+export const FINAL = new Set(['scheduled', 'sent', 'sending']);
 
-async function upsertComm(record) {
+export async function upsertComm(record) {
   const comms = await getComms();
   const idx = comms.findIndex((c) => c.id === record.id);
   if (idx >= 0) comms[idx] = record;

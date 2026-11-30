@@ -20,6 +20,7 @@ globalThis.fetch = async (url, opts = {}) => {
   if (u.includes('youtube.com/feeds')) {
     return new Response(`<feed><entry><yt:videoId>abc123def45</yt:videoId><title>Rav Menahem Akerman - Tefila : la Amida. Episode 4</title><published>2026-11-14T18:03:50+00:00</published><media:description>Cours</media:description></entry></feed>`);
   }
+  if (u.includes('youtube.com/oembed')) return new Response(JSON.stringify({ title: 'Rav Fiszon- Parachat Vayichlah, Yaakov et Israël- 16.11.21' }));
   if (u.includes('hebcal.com')) return new Response(JSON.stringify({ items: [{ category: 'parashat', title: 'Parachat Vayetzei' }] }));
   if (u.includes('api.mailchimp.com')) {
     mailchimpCalls.push({ url: u, method: opts.method || 'GET', body: opts.body });
@@ -273,4 +274,40 @@ test('photo téléversée et servie', async () => {
   const content = mailchimpCalls.find((c) => c.url.endsWith('/content') && c.method === 'PUT');
   assert.match(content.body, /mcusercontent\.com\/test\/affiche\.png/);
   assert.doesNotMatch(content.body, /\/api\/v1\/media\//);
+});
+
+test('envoi du mercredi : titres YouTube, messages WhatsApp, brouillon Mailchimp', async () => {
+  cookie = '';
+  await A('POST', '/login', { username: 'admin', password: process.env.ADMIN_PASSWORD });
+  const g = await A('GET', '/chabbat?date=2026-12-02');
+  assert.equal(g.status, 200, JSON.stringify(g.data));
+  assert.equal(g.data.sendAt, '2026-12-02T17:00:00.000Z', 'mercredi 19h00 Israël');
+  const v = await A('POST', '/chabbat/video', { url: 'https://youtu.be/ACwFqyC3NUY?si=abc' });
+  assert.equal(v.status, 200, JSON.stringify(v.data));
+  assert.equal(v.data.url, 'https://www.youtube.com/watch?v=ACwFqyC3NUY');
+  assert.equal(v.data.teacher, 'Rav Eytan Fiszon');
+  assert.equal(v.data.text, 'Parachat Vayichlah : « Yaakov et Israël » (16.11.21)');
+  assert.equal((await A('POST', '/chabbat/video', { url: 'https://exemple.com' })).status, 400);
+  const form = { paracha: "Vayichla'h", videos: [{ url: v.data.url, teacher: v.data.teacher, text: v.data.text }], print: { url: 'https://bit.ly/4kzHLkX', author: 'Haim Rotenberg', title: 'De Yaakov à Israël' } };
+  const saved = await A('PUT', '/chabbat', { date: '2026-12-02', form });
+  assert.equal(saved.status, 200, JSON.stringify(saved.data));
+  const wa = saved.data.messages.ecouter;
+  assert.match(wa, /1️⃣ \*Rav Eytan Fiszon\* – Parachat Vayichlah/);
+  assert.match(wa, /🎥 https:\/\/www\.youtube\.com\/watch\?v=ACwFqyC3NUY\n/);
+  assert.doesNotMatch(wa + saved.data.messages.imprimer, /\]\(|\(https?:|\[https?:/, 'aucun lien doublé');
+  assert.match(saved.data.messages.imprimer, /👉 https:\/\/bit\.ly\/4kzHLkX/);
+  assert.match(saved.data.email.rawHtml, /A écouter !/);
+  // la semaine suivante reprend les réglages permanents
+  const next = await A('GET', '/chabbat?date=2026-12-09');
+  assert.equal(next.data.form.videos.length, 0);
+  assert.equal(next.data.form.print.author, 'Haim Rotenberg');
+
+  process.env.MAILCHIMP_API_KEY = 'testkey-us21';
+  mailchimpCalls.length = 0;
+  const t = await A('POST', '/chabbat/email', { date: '2026-12-02', form, action: 'test' });
+  delete process.env.MAILCHIMP_API_KEY;
+  assert.equal(t.status, 200, JSON.stringify(t.data));
+  assert.equal(t.data.record.status, 'test');
+  assert.ok(mailchimpCalls.some((c) => c.url.includes('/actions/test')));
+  assert.ok(!mailchimpCalls.some((c) => c.url.includes('/actions/schedule') || c.url.includes('/actions/send')), 'aucun envoi réel');
 });

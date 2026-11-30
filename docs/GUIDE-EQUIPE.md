@@ -89,11 +89,23 @@ WhatsApp n'autorise pas les sites à publier automatiquement dans un groupe : l'
 - **Intervenants** : nom, photo, domaines, présentation. N'écrivez que des informations vérifiées.
 - **Séries** : un titre, un enseignant, des mots-clés présents dans les titres des vidéos (ou une playlist YouTube).
 
-## 10. E-mail du jour
+## 10. RDV spécial Chabat (mercredi)
+
+Menu **RDV Chabat** : l'envoi habituel du mercredi à 19h00 (heure d'Israël).
+
+1. Collez les **liens YouTube** des cours sur la Paracha : le titre est lu automatiquement et mis en forme (« *Rav …* – Paracha … : « … » (date) »). Retouchez si besoin.
+2. Collez le **lien de l'étude à imprimer**, l'auteur et le titre.
+3. Facultatif : une **annonce** pour l'e-mail (événement partenaire…), le bloc SEFER.
+4. À droite : les deux messages WhatsApp **« A écouter ! »** et **« A imprimer ! »** sont prêts (bouton **Copier** ou **Ouvrir dans WhatsApp**), et l'aperçu de l'e-mail.
+5. **Créer le brouillon Mailchimp**, puis **Envoyer un test**. Programmez-le pour mercredi 19h00 dans Mailchimp (ou ici si les envois réels sont autorisés).
+
+La saisie est enregistrée pour chaque semaine ; la semaine suivante reprend l'auteur et les réglages.
+
+## 11. E-mail du jour
 
 Par défaut, aucun brouillon quotidien n'est créé dans Mailchimp. Pour en recevoir un chaque matin, cochez dans Paramètres « Préparer chaque matin un brouillon Mailchimp de l'e-mail du jour ».
 
-## 11. Comptes et sécurité
+## 12. Comptes et sécurité
 
 - Compte principal : identifiant `admin`, mot de passe défini dans Netlify (`ADMIN_PASSWORD`).
 - Paramètres → **Comptes de l'équipe** : créer des comptes **éditeur** (programme, messages, tests) ou **administrateur**.

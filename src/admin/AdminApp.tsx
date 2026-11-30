@@ -5,7 +5,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import {
-  AlertTriangle, BookOpen, CalendarDays, ExternalLink, Film, LayoutDashboard, Lock, LogOut, Mail, MessageCircle, Repeat, Settings, Users,
+  AlertTriangle, BookOpen, CalendarDays, ExternalLink, Film, LayoutDashboard, Lock, LogOut, Mail, MessageCircle, Repeat, Settings, Sparkles, Users,
 } from 'lucide-react';
 import { adminApi, useAdmin } from './api';
 import { Panel, Pill, STATUS_STYLE, btn } from './ui';
@@ -18,6 +18,7 @@ const ProgrammeAdmin = lazy(() => import('./ProgrammeAdmin'));
 const RulesAdmin = lazy(() => import('./RulesAdmin'));
 const ContentAdmin = lazy(() => import('./ContentAdmin'));
 const CommsAdmin = lazy(() => import('./CommsAdmin'));
+const ChabbatAdmin = lazy(() => import('./ChabbatAdmin'));
 const SettingsAdmin = lazy(() => import('./SettingsAdmin'));
 
 export type Session = { username: string; role: 'admin' | 'editor' };
@@ -31,6 +32,7 @@ const NAV = [
   { to: '/admin/videos', label: 'Vidéos', icon: Film },
   { to: '/admin/newsletter', label: 'Newsletter', icon: Mail },
   { to: '/admin/whatsapp', label: 'WhatsApp', icon: MessageCircle },
+  { to: '/admin/chabbat', label: 'RDV Chabat', icon: Sparkles },
   { to: '/admin/parametres', label: 'Paramètres', icon: Settings },
 ];
 
@@ -261,6 +263,7 @@ export default function AdminApp() {
             <Route path="videos" element={<ContentAdmin kind="videos" />} />
             <Route path="newsletter" element={<CommsAdmin channel="email" session={session} />} />
             <Route path="whatsapp" element={<CommsAdmin channel="whatsapp" session={session} />} />
+            <Route path="chabbat" element={<ChabbatAdmin session={session} />} />
             <Route path="parametres" element={<SettingsAdmin session={session} />} />
           </Routes>
         </Suspense>

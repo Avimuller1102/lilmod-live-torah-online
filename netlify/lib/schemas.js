@@ -139,3 +139,18 @@ export function parse(schema, data) {
   }
   return result.data;
 }
+
+/** Envoi du mercredi « Votre RDV spécial Chabat ». */
+export const chabbatSchema = z.object({
+  paracha: text(80),
+  videos: z
+    .array(z.object({ url, teacher: text(120), text: text(400) }))
+    .max(10)
+    .default([]),
+  print: z.object({ url, author: text(120), title: text(300) }).default({}),
+  announcement: text(4000),
+  sefer: z.boolean().default(true),
+  seferUrl: url,
+  flashUrl: url,
+  subject: text(150),
+});
