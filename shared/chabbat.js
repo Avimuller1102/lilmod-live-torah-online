@@ -58,7 +58,7 @@ export function formatVideoTitle(title, { teachers = [] } = {}) {
     date = dm[1].replace(/\//g, '.');
     t = t.slice(0, dm.index).replace(/[\s\-–—]+$/, '').trim();
   }
-  let parts = t.split(/\s+[-–—]\s*|\s*[-–—]\s+/).map((s) => s.trim()).filter(Boolean);
+  let parts = t.split(/\s+[-–—]\s*|\s*[-–—]\s+|-(?=(?:parach|parash|haftar)\w*\s)/i).map((s) => s.trim()).filter(Boolean);
   let teacher = '';
   // L'enseignant : le segment qui correspond à un intervenant connu (nom complet repris), sinon un segment « Rav … / Dr … ».
   let idx = teachers.length ? parts.findIndex((x) => detectTeacherId(x, teachers)) : -1;
@@ -205,6 +205,8 @@ ${p.url ? `<p style="margin:18px 0 0">${button(p.url.trim(), '📄 Lire et impri
   if (String(f.announcement || '').trim()) {
     rows.push(section(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFF8E6;border:1px solid #F0D9A0;border-radius:14px"><tr><td style="padding:20px 22px;font-size:16px;line-height:1.6;color:#202020">${richText(f.announcement.trim())}</td></tr></table>`));
   }
+
+  rows.push('<!--lilmod:extras-->');
 
   // Communautés : SEFER et LILMOD Flash
   const community = [];

@@ -173,4 +173,5 @@ test('envoi du mercredi : mise en forme des titres YouTube', async () => {
   assert.equal(f('HBG- Dr Michael Gross- Haftara Vayclah -Ovadia,  chap. 1"YAAKOV ET ESSAV"-17.11.21').teacher, 'Dr Michael Gross');
   assert.equal(f('Rav Shmouel Ouziel- PARACHAT HACHAVOUA - PARACHA VAYICHLAH- 30.11.23').text, 'Parachat Hachavoua – Paracha Vayichlah (30.11.23)');
   assert.equal(youtubeId('https://youtube.com/live/e40jGJgnlzE'), 'e40jGJgnlzE');
+  assert.deepEqual(f('HBG- Dr Michael Gross-Paracha Vayechev- Est-ce que les songes comptent? 08.12.2020'), { teacher: 'Dr Michael Gross', text: 'Paracha Vayechev : « Est-ce que les songes comptent? » (08.12.2020)' });
 });
