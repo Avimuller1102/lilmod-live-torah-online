@@ -142,74 +142,99 @@ function richText(text) {
     .replace(/\n/g, '<br>');
 }
 
-const HR = '<tr><td style="padding:18px 0"><div style="border-top:2px solid #E2E2E2;font-size:0;line-height:0">&nbsp;</div></td></tr>';
-const BLUE = '#0026FF';
+const NAVY = '#0F1E36';
+const GOLD = '#9A722B';
+const GOLD_LIGHT = '#E8C76D';
 const LOGO = 'https://mcusercontent.com/12371d6fb0a34b49335dcba71/images/be2f6b5a-2c79-b3ff-ef47-1f05b17b4969.jpg';
+const button = (href, label, bg, size = 15) =>
+  `<a href="${esc(href)}" style="display:inline-block;background:${bg};color:#ffffff;text-decoration:none;font-weight:bold;font-size:${size}px;line-height:1;padding:13px 22px;border-radius:24px">${label}</a>`;
+const eyebrow = (t) => `<p style="margin:0 0 6px;font-size:12px;font-weight:bold;letter-spacing:2.5px;text-transform:uppercase;color:${GOLD}">${t}</p>`;
+const h2 = (t) => `<p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:25px;line-height:1.25;color:${NAVY}">${t}</p>`;
+const section = (inner, pad = '28px 28px 8px') => `<tr><td class="pad" style="background:#ffffff;padding:${pad}">${inner}</td></tr>`;
 
-/** E-mail « Votre RDV spécial Chabat » (structure habituelle de LILMOD). */
+/** Carte d'un cours : miniature YouTube cliquable, intervenant, titre, bouton. */
+function videoCard(v, i) {
+  const id = youtubeId(v.url);
+  const url = v.url ? cleanYoutubeUrl(v.url) : '';
+  const thumb = id
+    ? `<a href="${esc(url)}" style="display:block;text-decoration:none"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" width="160" alt="" style="display:block;width:160px;max-width:100%;height:auto;border-radius:10px;border:0"></a>`
+    : '';
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 14px;background:#FBF7EE;border:1px solid #EADFC8;border-radius:14px"><tr>
+${thumb ? `<td class="thumb" width="176" valign="top" style="padding:14px 0 14px 14px">${thumb}</td>` : ''}
+<td class="txt" valign="top" style="padding:14px 16px">
+<p style="margin:0;font-size:13px;font-weight:bold;color:${GOLD}">${NUMBER_EMOJIS[i] || `${i + 1}.`} ${v.teacher ? esc(v.teacher.trim()) : ''}</p>
+<p style="margin:6px 0 12px;font-size:16px;line-height:1.4;font-weight:bold;color:#202020">${esc(String(v.text || '').trim())}</p>
+${url ? button(url, '▶ Regarder', '#E62117', 14) : ''}
+</td></tr></table>`;
+}
+
+/** E-mail « Votre RDV spécial Chabat » (structure habituelle de LILMOD, présentation en cartes). */
 export function emailChabbat(form) {
   const f = { ...CHABBAT_DEFAULTS, ...form };
   const p = { ...CHABBAT_DEFAULTS.print, ...(f.print || {}) };
   const list = nonEmptyVideos(f.videos);
   const n = list.length;
+  const par = parachaLabel(f.paracha);
   const rows = [];
-  rows.push(`<tr><td align="center" style="padding:10px 0 4px"><img src="${LOGO}" width="420" alt="Lilmod-Fr · Torah MiTzion" style="display:block;width:100%;max-width:420px;height:auto"></td></tr>`);
+
+  // En-tête : logo + bandeau
+  rows.push(`<tr><td align="center" style="background:#ffffff;border-radius:18px 18px 0 0;padding:22px 28px 10px"><img src="${LOGO}" width="300" alt="Lilmod-Fr · Torah MiTzion" style="display:block;width:100%;max-width:300px;height:auto"></td></tr>`);
+  rows.push(`<tr><td align="center" class="pad" style="background:${NAVY};background-image:linear-gradient(140deg,#0F1E36 0%,#172C4D 60%,#0A1426 100%);padding:26px 28px 24px">
+<p style="margin:0;font-size:12px;font-weight:bold;letter-spacing:3px;text-transform:uppercase;color:${GOLD_LIGHT}">Votre RDV spécial Chabat</p>
+<p style="margin:10px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.2;color:#ffffff">${par ? esc(par) : 'Chabat Chalom'}</p>
+<p style="margin:10px 0 0;font-size:15px;line-height:1.5;color:#D6DEEA">${n ? `${n} cours à écouter` : ''}${n && (p.url || p.title) ? ' · ' : ''}${p.url || p.title ? 'une étude à imprimer' : ''}</p>
+</td></tr>
+<tr><td style="height:5px;background:#CFA653;background-image:linear-gradient(90deg,#9A722B,#E8C76D,#9A722B);font-size:0;line-height:0">&nbsp;</td></tr>`);
+
   if (n) {
-    rows.push(HR);
-    rows.push(`<tr><td style="font-size:16px;line-height:1.5;color:#202020">
-<p style="margin:0 0 18px;font-weight:bold;color:${BLUE}">A écouter !</p>
-<p style="margin:0 0 22px;font-weight:bold;color:${BLUE}">📖 La Paracha en ${n} Cours – À Vous de Choisir !</p>
-<p style="margin:0 0 22px;font-weight:bold">Envie d’approfondir la Paracha de la semaine ?<br>Nous vous proposons ${n} cours, chacun apportant un éclairage unique.<br>Quel cours choisirez-vous cette semaine ?</p>
-${list
-  .map(
-    (v, i) => `<p style="margin:0 0 12px"><strong>${NUMBER_EMOJIS[i] || `${i + 1}.`} ${v.teacher ? `${esc(v.teacher.trim())} – ` : ''}${esc(String(v.text || '').trim())}</strong>${v.url ? `<br>🎥 ${link(cleanYoutubeUrl(v.url))}` : ''}</p>`,
-  )
-  .join('\n')}
-</td></tr>`);
+    rows.push(section(`${eyebrow('A écouter !')}${h2(`📖 La Paracha en ${n} Cours – À Vous de Choisir !`)}
+<p style="margin:12px 0 20px;font-size:16px;line-height:1.6;color:#3a3a3a">Envie d’approfondir la Paracha de la semaine ? Nous vous proposons ${n} cours, chacun apportant un éclairage unique. <strong>Quel cours choisirez-vous cette semaine ?</strong></p>
+${list.map(videoCard).join('\n')}`));
   }
+
   if (p.url || p.title) {
-    rows.push(HR);
-    rows.push(`<tr><td style="font-size:16px;line-height:1.5;color:#202020">
-<p style="margin:0 0 22px;font-weight:bold;color:${BLUE}">A imprimer !</p>
-${parachaLabel(f.paracha) ? `<p style="margin:0 0 16px;font-weight:bold;color:${BLUE}">${esc(parachaLabel(f.paracha))}</p>` : ''}
-<p style="margin:0 0 16px">Cette semaine, nous vous proposons une approche inspirante sur notre Paracha pour nourrir votre réflexion :</p>
-${p.author ? `<p style="margin:0">📚 <strong>Par ${esc(p.author.trim())}</strong></p>` : ''}
-${p.title ? `<p style="margin:0 0 16px"><em>${esc(p.title.trim())}</em></p>` : ''}
-${p.url ? `<p style="margin:0">📄 À lire et imprimer ici :<br>👉 ${link(p.url.trim())}</p>` : ''}
-</td></tr>`);
+    rows.push(section(`${eyebrow('A imprimer !')}${h2(`📄 ${par ? esc(par) : 'Notre étude de la semaine'}`)}
+<p style="margin:12px 0 16px;font-size:16px;line-height:1.6;color:#3a3a3a">Cette semaine, nous vous proposons une approche inspirante sur notre Paracha pour nourrir votre réflexion :</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${NAVY};border-radius:14px"><tr><td style="padding:22px 22px 24px">
+${p.title ? `<p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:1.35;color:#ffffff">${esc(p.title.trim())}</p>` : ''}
+${p.author ? `<p style="margin:8px 0 0;font-size:14px;color:${GOLD_LIGHT}">📚 Par ${esc(p.author.trim())}</p>` : ''}
+${p.url ? `<p style="margin:18px 0 0">${button(p.url.trim(), '📄 Lire et imprimer', '#CFA653')}</p>` : ''}
+</td></tr></table>`));
   }
+
   if (String(f.announcement || '').trim()) {
-    rows.push(HR);
-    rows.push(`<tr><td style="font-size:16px;line-height:1.55;color:#202020">${richText(f.announcement.trim())}</td></tr>`);
+    rows.push(section(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFF8E6;border:1px solid #F0D9A0;border-radius:14px"><tr><td style="padding:20px 22px;font-size:16px;line-height:1.6;color:#202020">${richText(f.announcement.trim())}</td></tr></table>`));
   }
+
+  // Communautés : SEFER et LILMOD Flash
+  const community = [];
   if (f.sefer) {
-    rows.push(HR);
-    rows.push(`<tr><td style="font-size:19px;line-height:1.5;color:#202020">
-<p style="margin:0 0 22px"><strong>👉 Rejoindre la communauté SEFER :</strong><br>${link(f.seferUrl)}</p>
-<p style="margin:0 0 8px">💙 Une belle initiative à découvrir et à partager pour faire vivre la lecture en français en Israël !</p>
-<p style="margin:0 0 8px">Bonne découverte et bonne lecture !</p>
-<p style="margin:0"><strong>L'équipe LILMOD</strong></p>
-</td></tr>`);
+    community.push(`<p style="margin:0;font-size:16px;line-height:1.5;color:#202020"><strong>📚 La communauté SEFER</strong><br><span style="color:#5f6670">Une belle initiative à découvrir et à partager pour faire vivre la lecture en français en Israël !</span></p>
+<p style="margin:12px 0 22px">${button(f.seferUrl, 'Rejoindre SEFER', '#25D366', 14)}</p>`);
   }
-  rows.push(HR);
-  rows.push(`<tr><td style="font-size:16px;line-height:1.5;color:#202020">
-<p style="margin:0 0 26px">📲 Rejoignez notre groupe <strong>LILMOD Flash</strong> pour recevoir du contenu exclusif (vidéos, podcasts, articles, interviews) :<br>👉 ${link(f.flashUrl)}</p>
-<p style="margin:0 0 14px;font-size:15px;font-weight:bold">Étudier, c’est déjà agir.<br>S’éclairer, c’est résister.<br>Avec vous, dans chaque moment.<br><span lang="he" dir="rtl">שבת שלום</span></p>
-<p style="margin:0;font-size:18px"><strong>LILMOD</strong><br><span lang="he" dir="rtl">עם ישראל חי</span></p>
+  community.push(`<p style="margin:0;font-size:16px;line-height:1.5;color:#202020"><strong>📲 Le groupe LILMOD Flash</strong><br><span style="color:#5f6670">Du contenu exclusif : vidéos, podcasts, articles, interviews.</span></p>
+<p style="margin:12px 0 0">${button(f.flashUrl, 'Rejoindre LILMOD Flash', '#25D366', 14)}</p>`);
+  rows.push(section(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #EFE7D6"><tr><td style="padding:24px 0 4px">${community.join('\n')}</td></tr></table>`, '8px 28px 24px'));
+
+  // Signature
+  rows.push(`<tr><td align="center" class="pad" style="background:${NAVY};border-radius:0 0 18px 18px;padding:26px 28px">
+<p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.6;color:#ffffff">Étudier, c’est déjà agir.<br>S’éclairer, c’est résister.<br>Avec vous, dans chaque moment.</p>
+<p style="margin:14px 0 0;font-size:22px;color:${GOLD_LIGHT}" lang="he" dir="rtl">שבת שלום</p>
+<p style="margin:10px 0 0;font-size:13px;font-weight:bold;letter-spacing:2px;color:${GOLD_LIGHT}">L'ÉQUIPE LILMOD · <span lang="he" dir="rtl">עם ישראל חי</span></p>
 </td></tr>`);
 
+  const preheader = [n ? `La Paracha en ${n} cours` : '', p.title ? `à imprimer : ${p.title}` : ''].filter(Boolean).join(' · ');
   const html = `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(f.subject)}</title>
-<style>@media (max-width:620px){.wrap{width:100%!important}.pad{padding-left:18px!important;padding-right:18px!important}}</style></head>
-<body style="margin:0;padding:0;background:#FAFAFA;font-family:Helvetica,Arial,sans-serif">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAFAFA"><tr><td align="center" style="padding:24px 10px">
-<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background:#ffffff"><tr><td class="pad" style="padding:18px 28px 30px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<style>@media (max-width:620px){.wrap{width:100%!important}.pad{padding-left:18px!important;padding-right:18px!important}.thumb,.txt{display:block!important;width:auto!important}.thumb{padding:14px 14px 0!important}.thumb img{width:100%!important}}</style></head>
+<body style="margin:0;padding:0;background:#F7F3EC;font-family:Helvetica,Arial,sans-serif">
+<div style="display:none;max-height:0;overflow:hidden">${esc(preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3EC"><tr><td align="center" style="padding:20px 10px">
+<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px">
 ${rows.join('\n')}
 </table>
-</td></tr></table>
-<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px"><tr><td align="center" style="padding:22px 20px;font-size:12px;line-height:1.6;color:#656565">
-<a href="*|UPDATE_PROFILE|*" style="color:#656565">Gérer mes préférences</a> · <a href="*|UNSUB|*" style="color:#656565">Se désinscrire</a><br>*|LIST:ADDRESSLINE|*
+<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px"><tr><td align="center" style="padding:20px;font-size:12px;line-height:1.6;color:#7a7f87">
+<a href="*|UPDATE_PROFILE|*" style="color:#7a7f87">Gérer mes préférences</a> · <a href="*|UNSUB|*" style="color:#7a7f87">Se désinscrire</a><br>*|LIST:ADDRESSLINE|*
 </td></tr></table>
 </td></tr></table>
 </body></html>`;
