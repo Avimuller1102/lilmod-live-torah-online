@@ -100,3 +100,12 @@ se remplissent dès la première visite de `/cours` (puis chaque heure).
 - Les branches autres que `main` ne sont pas construites (`ignore = "exit 0"` dans netlify.toml).
 - Le contenu (programme, intervenants, newsletter, affiche, photos) est stocké dans Netlify Blobs : le modifier depuis /admin **ne nécessite aucun déploiement**.
 - Les réponses publiques de l'API et le sitemap sont mis en cache « durable » sur le CDN pour limiter les exécutions de fonctions.
+
+## À faire lors de la mise en ligne du 10 décembre 2026
+
+1. Pousser la branche `plateforme` sur `main`, puis Netlify → Deploys → Trigger deploy → Deploy site.
+2. Vérifier que lilmod.fr affiche de nouveau le programme et les vidéos (erreur « Token expired » corrigée).
+3. **Remettre l'audience Mailchimp** dans Paramètres → Mailchimp : `9de023ff9b` (audience « LILMOD »).
+   Elle a été retirée le 1er décembre pour empêcher l'ancienne version du site de créer chaque matin un brouillon « LILMOD daily ».
+   La nouvelle version ne crée plus de brouillon quotidien sauf si la case « Préparer chaque matin un brouillon… » est cochée.
+4. Changer le mot de passe de l'administration (`ADMIN_PASSWORD`) et supprimer la clé Mailchimp temporaire « MAILCHIMP_API ».
