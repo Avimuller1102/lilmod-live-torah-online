@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Check, Copy, Loader2, Mail, MessageCircle, Plus, Save, Send, Trash2 } from 'lucide-react';
+import { Check, Copy, Loader2, Mail, MessageCircle, Plus, Save, Search, Send, Trash2 } from 'lucide-react';
 import { adminApi, useAdmin } from './api';
 import { Field, Panel, Pill, btn, useFlash } from './ui';
 import type { Session } from './AdminApp';
@@ -14,6 +14,7 @@ import { emailChabbat, nextWednesdayKey, whatsappEcouter, whatsappImprimer } fro
 import { previewMergeTags, whatsappShareUrl } from '../../shared/messages.js';
 
 type Video = { url: string; teacher: string; text: string; loading?: boolean; error?: string };
+type Suggestion = { url: string; title: string; channel: string; published: string; teacher: string; teacherId: string; text: string; suggested: boolean };
 type Form = {
   paracha: string;
   videos: Video[];
@@ -58,6 +59,35 @@ export default function ChabbatAdmin({ session }: { session: Session }) {
     setForm((f) => (f ? fn(f) : f));
   };
   const setVideo = (i: number, patch: Partial<Video>) => update((f) => ({ ...f, videos: f.videos.map((v, k) => (k === i ? { ...v, ...patch } : v)) }));
+
+  const [suggestions, setSuggestions] = useState<Suggestion[] | null>(null);
+  const [searching, setSearching] = useState(false);
+  const search = async () => {
+    if (!form?.paracha) return flash.error('Indiquez d’abord la paracha.');
+    setSearching(true);
+    try {
+      const r = await adminApi('POST', '/chabbat/suggestions', { paracha: form.paracha });
+      setSuggestions(r.results);
+      if (!r.results.length) flash.error('Aucun cours trouvé sur les chaînes LILMOD et Midreshet pour cette paracha.');
+    } catch (e: any) {
+      flash.error(e.message);
+    } finally {
+      setSearching(false);
+    }
+  };
+  /** Ajoute un cours proposé : remplit la première ligne vide, sinon en ajoute une. */
+  const addSuggestion = (sg: Suggestion) =>
+    update((f) => {
+      const videos = [...f.videos];
+      const empty = videos.findIndex((v) => !v.url && !v.text && !v.teacher);
+      const item = { url: sg.url, teacher: sg.teacher, text: sg.text };
+      if (empty >= 0) videos[empty] = item;
+      else videos.push(item);
+      return { ...f, videos };
+    });
+  /** Remplit les lignes avec un cours par enseignant (les ★ proposés). */
+  const useSuggested = () =>
+    update((f) => ({ ...f, videos: (suggestions || []).filter((x) => x.suggested).slice(0, 4).map((sg) => ({ url: sg.url, teacher: sg.teacher, text: sg.text })) }));
 
   const readTitle = async (i: number, url: string) => {
     if (!/youtu/.test(url)) return;
@@ -161,6 +191,38 @@ export default function ChabbatAdmin({ session }: { session: Session }) {
               <Field label="Paracha de la semaine" htmlFor="ch-paracha" hint="Remplie automatiquement, modifiable">
                 <input id="ch-paracha" className="field" value={form.paracha} onChange={(e) => update((f) => ({ ...f, paracha: e.target.value }))} />
               </Field>
+              <div className="mt-3 rounded-xl border border-accent-200 bg-accent-50/50 p-3">
+                <button type="button" className={btn.accent} disabled={searching} onClick={search}>
+                  {searching ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Search className="h-4 w-4" aria-hidden="true" />} Chercher les cours de la paracha
+                </button>
+                <p className="mt-2 text-xs text-neutral-600">Sur les chaînes LILMOD, Midreshet Yehouda et Midreshet Yehouda-Manitou uniquement. ★ = un cours proposé par enseignant (le plus récent).</p>
+                {suggestions && suggestions.length > 0 && (
+                  <>
+                    <button type="button" className={`${btn.outline} mt-3`} onClick={useSuggested}>
+                      Prendre les ★ (un cours par enseignant)
+                    </button>
+                    <ul className="mt-3 max-h-80 space-y-2 overflow-y-auto pr-1">
+                      {suggestions.map((sg) => {
+                        const used = form.videos.some((v) => v.url === sg.url);
+                        const sameTeacher = !used && form.videos.some((v) => v.teacher && v.teacher === sg.teacher);
+                        return (
+                          <li key={sg.url} className="flex items-start gap-2 rounded-lg bg-white p-2 text-sm">
+                            <span className="w-4 flex-shrink-0 text-accent-600">{sg.suggested ? '★' : ''}</span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block font-semibold text-neutral-900">{sg.teacher || 'Intervenant ?'} – {sg.text}</span>
+                              <span className="block truncate text-xs text-neutral-500">{sg.channel} · {sg.published} · <a href={sg.url} target="_blank" rel="noopener noreferrer" className="underline">voir</a></span>
+                              {sameTeacher && <span className="block text-xs text-amber-700">Cet enseignant est déjà dans la liste.</span>}
+                            </span>
+                            <button type="button" className={btn.outline} disabled={used} onClick={() => addSuggestion(sg)}>
+                              {used ? 'Ajouté' : 'Ajouter'}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </>
+                )}
+              </div>
               <ol className="mt-4 space-y-4">
                 {form.videos.map((v, i) => (
                   <li key={i} className="rounded-xl border border-neutral-200 p-3">
@@ -187,7 +249,7 @@ export default function ChabbatAdmin({ session }: { session: Session }) {
                     {v.error && <p className="mt-1 text-xs text-red-600">{v.error}</p>}
                     <div className="mt-2 grid gap-2">
                       <input className="field" aria-label={`Intervenant du cours ${i + 1} (en gras)`} placeholder="Rav … (en gras)" value={v.teacher} onChange={(e) => setVideo(i, { teacher: e.target.value })} />
-                      <textarea rows={2} className="field" aria-label={`Titre du cours ${i + 1}`} placeholder="Paracha … : « … » (date)" value={v.text} onChange={(e) => setVideo(i, { text: e.target.value })} />
+                      <textarea rows={2} className="field" aria-label={`Titre du cours ${i + 1}`} placeholder="« Titre du cours »" value={v.text} onChange={(e) => setVideo(i, { text: e.target.value })} />
                     </div>
                   </li>
                 ))}

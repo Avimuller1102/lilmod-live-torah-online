@@ -8,6 +8,35 @@
  */
 import { detectTeacherId } from './catalog.js';
 
+/** Chaînes où chercher les cours (uniquement celles de LILMOD et de la Midreshet). */
+export const YOUTUBE_CHANNELS = [
+  { handle: '@Lilmodfr', name: 'LILMOD' },
+  { handle: '@midreshetyehouda7154', name: 'Midreshet Yehouda' },
+  { handle: '@midreshetyehouda-manitou', name: 'Midreshet Yehouda-Manitou' },
+];
+
+/** Clé de comparaison tolérante d'un nom de paracha : Miqets / Miketz / Mikets → « mikets ». */
+export function parachaKey(name) {
+  return String(name || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/^(parach\w*|parash\w*)\s+/, '')
+    .replace(/q/g, 'k')
+    .replace(/tz/g, 'ts')
+    .replace(/sh/g, 'ch')
+    .replace(/[^a-z]/g, '');
+}
+
+/** Âge approximatif en mois d'un texte YouTube « il y a 3 ans / 11 mois / 2 semaines ». */
+export function ageInMonths(published) {
+  const m = String(published || '').match(/(\d+)\s*(a|an|ans|m|mois|sem|semaines?|j|jours?|h|heures?)\b/i);
+  if (!m) return 999;
+  const n = Number(m[1]);
+  const u = m[2].toLowerCase();
+  return u.startsWith('a') ? n * 12 : u === 'm' || u.startsWith('mois') ? n : 0;
+}
+
 export const NUMBER_EMOJIS = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
 
 export const CHABBAT_DEFAULTS = {
@@ -58,11 +87,21 @@ export function formatVideoTitle(title, { teachers = [] } = {}) {
     date = dm[1].replace(/\//g, '.');
     t = t.slice(0, dm.index).replace(/[\s\-–—]+$/, '').trim();
   }
-  let parts = t.split(/\s+[-–—]\s*|\s*[-–—]\s+|-(?=(?:parach|parash|haftar)\w*\s)/i).map((s) => s.trim()).filter(Boolean);
+  t = t.replace(/[`´]/g, '’');
+  let parts = t
+    .split(/\s+[-–—]\s*|\s*[-–—]\s+|-(?=(?:parach|parash|haftar)\w*\s)|(?<=\b(?:parach\w*|parash\w*|haftara)\s+[^\s-]+)-(?=\S)/i)
+    .map((s) => s.trim())
+    .filter(Boolean);
   let teacher = '';
   // L'enseignant : le segment qui correspond à un intervenant connu (nom complet repris), sinon un segment « Rav … / Dr … ».
-  let idx = teachers.length ? parts.findIndex((x) => detectTeacherId(x, teachers)) : -1;
-  if (idx >= 0) teacher = teachers.find((x) => x.id === detectTeacherId(parts[idx], teachers))?.name || parts[idx];
+  // Une Rabbanit n'est jamais confondue avec le Rav du même nom.
+  const rabbanit = parts.findIndex((x) => /^rabban(it|ith)\b/i.test(x));
+  let idx = rabbanit >= 0 ? -1 : teachers.length ? parts.findIndex((x) => detectTeacherId(x, teachers)) : -1;
+  if (rabbanit >= 0) {
+    teacher = parts[rabbanit].replace(/(^|\s)(\p{Ll})/gu, (m, sp, l) => sp + l.toUpperCase());
+    idx = rabbanit;
+  }
+  if (idx >= 0 && rabbanit < 0) teacher = teachers.find((x) => x.id === detectTeacherId(parts[idx], teachers))?.name || parts[idx];
   else if (parts.length > 1) idx = parts.findIndex((x, i) => i < 2 && TITLE_PREFIX.test(x));
   if (idx >= 0 && !teacher) teacher = parts[idx];
   if (idx >= 0 && parts.length > 1) {
@@ -70,17 +109,20 @@ export function formatVideoTitle(title, { teachers = [] } = {}) {
     parts = parts.filter((x, i) => i !== idx && !(i < idx && /^[A-Z0-9]{2,5}$/.test(x)));
   } else if (idx >= 0) teacher = '';
   parts = parts.map((x) => quotes(unshout(x)));
-  let text;
-  if (parts.length >= 2 && !/^(paracha|parasha|haftara)/i.test(parts[1]) && !parts.slice(1).join(' ').includes('«')) text = `${parts[0]} : « ${parts.slice(1).join(' – ')} »`;
-  else if (parts.length >= 2) text = parts.join(' – ');
-  else {
-    // « Parachat Vayichlah, Yaakov et Israël » → « Parachat Vayichlah : « Yaakov et Israël » »
-    const pm = (parts[0] || '').match(/^((?:haftara|parach\w*|parash\w*)\s+[^\s,:]+)\s*[,:]\s*(.+)$/i);
-    text = pm ? `${pm[1]} : « ${pm[2]} »` : parts[0] || '';
-  }
+  // Format court habituel des messages : seulement le sujet du cours, entre guillemets (sans paracha ni date).
+  const label = /^(?:cours sur (?:la )?)?(?:haftara|parach\w*|parash\w*)\b/i;
+  let sujet;
+  const cite = parts.join(' – ').match(/«\s*([^»]+?)\s*»/);
+  if (cite) sujet = cite[1];
+  else if (parts.length >= 2 && label.test(parts[0]) && !label.test(parts[1])) sujet = parts.slice(1).join(' – ');
+  else if (parts.length === 1) {
+    const pm = parts[0].match(/^(?:haftara|parach\w*|parash\w*)\s+[^\s,:]+\s*[,:]\s*(.+)$/i);
+    sujet = pm ? pm[1] : parts[0];
+  } else sujet = parts.join(' – ');
   teacher = teacher.replace(/[^\p{L}\p{N}\s.'’-]/gu, '').trim();
-  if (date) text = `${text} (${date})`;
-  return { teacher, text: text.replace(/« « /g, '« ').replace(/ » »/g, ' »').trim() };
+  sujet = sujet.replace(/^["“”«»\s]+|["“”«»\s]+$/g, '').replace(/\s*([?!:;])/g, ' $1').replace(/\s{2,}/g, ' ').trim();
+  sujet = sujet.charAt(0).toUpperCase() + sujet.slice(1);
+  return { teacher, text: sujet ? `« ${sujet} »` : '', date };
 }
 
 const nonEmptyVideos = (videos) => (videos || []).filter((v) => v && (v.url || v.text || v.teacher));

@@ -102,6 +102,23 @@ function Dashboard({ session }: { session: Session }) {
         </div>
       </div>
 
+      {/* La semaine type : les trois envois, dans l'ordre */}
+      <div className="grid gap-3 md:grid-cols-3">
+        {[
+          { to: `/admin/programme?semaine=${next}`, step: '1', title: 'Programme de la semaine', desc: 'Importer le message WhatsApp ou préparer les cours, puis publier.' },
+          { to: `/admin/newsletter?periode=${next}`, step: '2', title: 'Dimanche 9h00 (Israël)', desc: 'Affiche, newsletter Mailchimp et message WhatsApp du programme.' },
+          { to: '/admin/chabbat', step: '3', title: 'Mercredi 19h00 (Israël)', desc: 'RDV spécial Chabat : « A écouter ! », « A imprimer ! » et l’e-mail.' },
+        ].map((c) => (
+          <Link key={c.step} to={c.to} className="group flex gap-3 rounded-2xl border border-neutral-200 bg-white p-4 hover:border-accent-300">
+            <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-accent-500 font-bold text-white">{c.step}</span>
+            <span>
+              <span className="block font-semibold text-neutral-950 group-hover:text-primary-700">{c.title}</span>
+              <span className="block text-sm text-neutral-600">{c.desc}</span>
+            </span>
+          </Link>
+        ))}
+      </div>
+
       {(!data.mailchimpConfigured || !data.liveSendingEnabled) && (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           {!data.mailchimpConfigured && <p>• Mailchimp n'est pas encore connecté : les e-mails peuvent être prévisualisés et copiés, mais pas envoyés depuis ici.</p>}

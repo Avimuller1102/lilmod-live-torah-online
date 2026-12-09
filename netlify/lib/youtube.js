@@ -91,3 +91,33 @@ export async function fetchAllWithApi({ apiKey, playlistId = UPLOADS_PLAYLIST, m
   }
   return out;
 }
+
+/**
+ * Recherche dans une chaîne YouTube (page publique, sans clé d'API).
+ * Renvoie [{ id, title, published }] ; [] si YouTube change sa page ou ne répond pas.
+ */
+export async function searchChannel(handle, query) {
+  try {
+    const res = await fetch(`https://www.youtube.com/${handle}/search?query=${encodeURIComponent(query)}`, {
+      headers: { 'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'fr', Cookie: 'CONSENT=YES+1' },
+    });
+    if (!res.ok) return [];
+    const html = await res.text();
+    const m = html.match(/var ytInitialData = (\{.*?\});<\/script>/s);
+    if (!m) return [];
+    const out = [];
+    const walk = (o) => {
+      if (Array.isArray(o)) return o.forEach(walk);
+      if (!o || typeof o !== 'object') return;
+      if (o.videoRenderer) {
+        const v = o.videoRenderer;
+        out.push({ id: v.videoId, title: (v.title?.runs || []).map((r) => r.text).join(''), published: v.publishedTimeText?.simpleText || '' });
+      }
+      Object.values(o).forEach(walk);
+    };
+    walk(JSON.parse(m[1]));
+    return out;
+  } catch {
+    return [];
+  }
+}

@@ -286,13 +286,13 @@ test('envoi du mercredi : titres YouTube, messages WhatsApp, brouillon Mailchimp
   assert.equal(v.status, 200, JSON.stringify(v.data));
   assert.equal(v.data.url, 'https://www.youtube.com/watch?v=ACwFqyC3NUY');
   assert.equal(v.data.teacher, 'Rav Eytan Fiszon');
-  assert.equal(v.data.text, 'Parachat Vayichlah : « Yaakov et Israël » (16.11.21)');
+  assert.equal(v.data.text, '« Yaakov et Israël »');
   assert.equal((await A('POST', '/chabbat/video', { url: 'https://exemple.com' })).status, 400);
   const form = { paracha: "Vayichla'h", videos: [{ url: v.data.url, teacher: v.data.teacher, text: v.data.text }], print: { url: 'https://bit.ly/4kzHLkX', author: 'Haim Rotenberg', title: 'De Yaakov à Israël' } };
   const saved = await A('PUT', '/chabbat', { date: '2026-12-02', form });
   assert.equal(saved.status, 200, JSON.stringify(saved.data));
   const wa = saved.data.messages.ecouter;
-  assert.match(wa, /1️⃣ \*Rav Eytan Fiszon\* – Parachat Vayichlah/);
+  assert.match(wa, /1️⃣ \*Rav Eytan Fiszon\* – « Yaakov et Israël »/);
   assert.match(wa, /🎥 https:\/\/www\.youtube\.com\/watch\?v=ACwFqyC3NUY\n/);
   assert.doesNotMatch(wa + saved.data.messages.imprimer, /\]\(|\(https?:|\[https?:/, 'aucun lien doublé');
   assert.match(saved.data.messages.imprimer, /👉 https:\/\/bit\.ly\/4kzHLkX/);

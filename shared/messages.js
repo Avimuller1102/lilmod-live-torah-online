@@ -37,25 +37,44 @@ function announceable(courses) {
 /* WhatsApp                                                            */
 /* ------------------------------------------------------------------ */
 
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const SEP = '━━━━━━━━━━━━━━';
+
+/**
+ * Programme de la semaine pour WhatsApp, au format habituel de LILMOD :
+ * 📅 *DIMANCHE 13.12* / 👤 *Rav …* / 🎧 17h00 France (18h00 Israël) / 📘 titre / 👉 lien.
+ * Chaque lien est seul sur sa ligne (pas de [texte](lien)) : WhatsApp le rend cliquable une seule fois.
+ */
 export function whatsappWeekly(courses, { teachers = [], siteUrl, weekStart, parasha = '' }) {
   const list = announceable(courses);
-  const lines = ['*LILMOD — PROGRAMME DE LA SEMAINE*'];
-  if (parasha) lines.push(`_Paracha ${parasha}_`);
-  lines.push('');
-  for (let i = 0; i < 7; i++) {
-    const day = addDaysToKey(weekStart, i);
-    const ofDay = coursesOfDay(list, day);
-    if (!ofDay.length) continue;
-    lines.push(`*${formatDayKey(day)}*`);
-    for (const c of ofDay) {
-      lines.push(`${timeLabel(c)} — ${c.title}`);
-      const t = teacherName(c, teachers);
-      if (t) lines.push(`Avec ${t}`);
-    }
-    lines.push('');
+  const days = Array.from({ length: 7 }, (_, i) => addDaysToKey(weekStart, i)).filter((d) => coursesOfDay(list, d).length);
+  const parts = (k) => k.split('-').map(Number);
+  const wd = (k) => new Date(`${k}T12:00:00Z`).getUTCDay();
+  const lines = ['📚 *LILMOD – PROGRAMME DE LA SEMAINE*'];
+  if (days.length) {
+    const [y1, m1, d1] = parts(days[0]);
+    const [y2, m2, d2] = parts(days[days.length - 1]);
+    const debut = `${JOURS[wd(days[0])]} ${d1}${m1 !== m2 ? ` ${MOIS[m1 - 1]}` : ''}${y1 !== y2 ? ` ${y1}` : ''}`;
+    lines.push(`📅 *Du ${debut} au ${JOURS[wd(days[days.length - 1])]} ${d2} ${MOIS[m2 - 1]} ${y2}*`);
   }
-  if (lines.length <= 3) lines.push('Le programme de la semaine sera bientôt publié.', '');
-  lines.push('Retrouvez tous les horaires et les liens sur :', `${siteUrl}/programme/`);
+  if (parasha) lines.push(`📖 _Paracha ${parasha}_`);
+  lines.push('', '✨ Retrouvez tous nos cours en direct sur Zoom, avec nos enseignants et intervenants !', '');
+  for (const day of days) {
+    const [, mm, dd] = parts(day);
+    lines.push(SEP, `📅 *${JOURS[wd(day)].toUpperCase()} ${String(dd).padStart(2, '0')}.${String(mm).padStart(2, '0')}*`, '');
+    for (const c of coursesOfDay(list, day)) {
+      const t = teacherName(c, teachers);
+      const { il, fr } = dualTimes(c.start);
+      if (t) lines.push(`👤 *${t}*`);
+      lines.push(`🎧 ${h(fr)} France (${h(il)} Israël)`);
+      lines.push(`📘 ${c.title}`);
+      lines.push(`👉 ${c.joinUrl && c.joinPublic ? c.joinUrl : courseUrl(siteUrl, c)}`);
+      lines.push('');
+    }
+  }
+  if (!days.length) lines.push('Le programme de la semaine sera bientôt publié.', '');
+  lines.push(SEP, '', '📖 *Bonne étude à tous !*', '*CHABAT CHALOM – BESSOROT TOVOT* 🇮🇱');
   return lines.join('\n');
 }
 

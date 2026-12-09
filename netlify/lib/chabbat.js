@@ -4,13 +4,15 @@
  */
 import { addDaysToKey, zonedTimeToUtc, TZ_ISRAEL } from '../../shared/time.js';
 import { makeId } from '../../shared/programme.js';
-import { CHABBAT_DEFAULTS, cleanYoutubeUrl, emailChabbat, formatVideoTitle, nextWednesdayKey, whatsappEcouter, whatsappImprimer, youtubeId } from '../../shared/chabbat.js';
+import { CHABBAT_DEFAULTS, YOUTUBE_CHANNELS, ageInMonths, parachaKey, cleanYoutubeUrl, emailChabbat, formatVideoTitle, nextWednesdayKey, whatsappEcouter, whatsappImprimer, youtubeId } from '../../shared/chabbat.js';
 import { previewMergeTags } from '../../shared/messages.js';
 import { chabbatSchema, parse } from './schemas.js';
 import { readJSON, writeJSON } from './store.js';
 import { getSettings, getTeachers, log } from './data.js';
 import { FINAL, fetchParasha, findComm, upsertComm } from './comms.js';
 import * as mailchimp from './mailchimp.js';
+import { searchChannel } from './youtube.js';
+import { detectTeacherId } from '../../shared/catalog.js';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const fail = (message, status = 400) => Object.assign(new Error(message), { status });
@@ -120,4 +122,45 @@ export async function chabbatEmail({ date, form, action = 'draft', confirm }, { 
     await upsertComm(record);
     throw err;
   }
+}
+
+/**
+ * Cours sur la paracha, cherchés sur les chaînes LILMOD et Midreshet uniquement.
+ * Un cours proposé par enseignant (le plus récent) ; les autres restent visibles en alternatives.
+ */
+export async function chabbatSuggestions({ paracha }) {
+  const key = parachaKey(paracha);
+  if (key.length < 2) throw fail('Indiquez le nom de la paracha.');
+  const spellings = [...new Set([paracha, key, key.replace(/ts$/, 'tz'), key.replace(/k/g, 'q')])].filter(Boolean);
+  const teachers = await getTeachers();
+  const found = new Map();
+  await Promise.all(
+    YOUTUBE_CHANNELS.flatMap((ch) =>
+      spellings.map(async (q) => {
+        for (const v of await searchChannel(ch.handle, q)) {
+          if (found.has(v.id) || !parachaKey(v.title).includes(key)) continue;
+          const f = formatVideoTitle(v.title, { teachers });
+          found.set(v.id, {
+            url: `https://www.youtube.com/watch?v=${v.id}`,
+            title: v.title,
+            channel: ch.name,
+            published: v.published,
+            age: ageInMonths(v.published),
+            known: !/rabban(it|ith)/i.test(v.title) && Boolean(detectTeacherId(v.title, teachers)),
+            teacherId: /rabban(it|ith)/i.test(v.title) ? f.teacher : detectTeacherId(v.title, teachers) || f.teacher,
+            teacher: f.teacher,
+            text: f.text,
+          });
+        }
+      }),
+    ),
+  );
+  const list = [...found.values()].sort((a, b) => a.age - b.age);
+  const seen = new Set();
+  for (const v of list) {
+    // ★ seulement pour les intervenants de la liste du site, un cours chacun
+    v.suggested = v.known && !seen.has(v.teacherId);
+    if (v.teacherId) seen.add(v.teacherId);
+  }
+  return { paracha, results: list.slice(0, 30) };
 }

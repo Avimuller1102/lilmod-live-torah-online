@@ -15,7 +15,7 @@ import {
 } from '../lib/auth.js';
 import { courseSchema, parse, ruleSchema, seriesSchema, settingsSchema, teacherSchema, videoPatchSchema } from '../lib/schemas.js';
 import { buildDaily, buildWeekly, emailAction, logWhatsapp } from '../lib/comms.js';
-import { chabbatEmail, chabbatVideoInfo, getChabbat, saveChabbat } from '../lib/chabbat.js';
+import { chabbatEmail, chabbatSuggestions, chabbatVideoInfo, getChabbat, saveChabbat } from '../lib/chabbat.js';
 import * as mailchimp from '../lib/mailchimp.js';
 import { fetchAllWithApi, fetchFeed } from '../lib/youtube.js';
 import { error, json, readBody, routeParts, siteUrl } from '../lib/http.js';
@@ -465,6 +465,7 @@ export default async (req) => {
     if (a === 'chabbat' && !b && method === 'GET') return json(await getChabbat(url.searchParams.get('date')));
     if (a === 'chabbat' && !b && method === 'PUT') return json(await saveChabbat(body, user));
     if (a === 'chabbat' && b === 'video' && method === 'POST') return json(await chabbatVideoInfo(body));
+    if (a === 'chabbat' && b === 'suggestions' && method === 'POST') return json(await chabbatSuggestions(body));
     if (a === 'chabbat' && b === 'email' && method === 'POST') return json(await chabbatEmail(body, { user, isAdmin }));
 
     // Communications
