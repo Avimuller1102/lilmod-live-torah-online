@@ -261,6 +261,13 @@ test('photo téléversée et servie', async () => {
   assert.equal(res.headers.get('content-type'), 'image/png');
   assert.equal((await A('POST', '/media', { dataUrl: 'data:text/html;base64,PHNjcmlwdD4=' })).status, 400);
 
+  // La sauvegarde contient les images téléversées qui sont utilisées (ici l'affiche de la newsletter)
+  const { data: st0 } = await A('GET', '/settings');
+  await A('PUT', '/settings', { weekly: { ...st0.settings.weekly, posters: { '2030-01-06': up.data.url } } });
+  const bk = await A('GET', '/backup');
+  const mediaId = up.data.url.split('/').pop();
+  assert.ok(bk.data.media && bk.data.media[mediaId]?.data, 'image incluse dans la sauvegarde');
+
   // L'affiche de la newsletter est recopiée chez Mailchimp (e-mail lisible même si le site tombe)
   const week = addDaysToKey(weekOf(new Date()).start, 21);
   const { data: st } = await A('GET', '/settings');

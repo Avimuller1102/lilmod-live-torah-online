@@ -61,7 +61,12 @@ export async function chabbatVideoInfo({ url }) {
   const id = youtubeId(url);
   if (!id) throw fail('Lien YouTube non reconnu.');
   const clean = cleanYoutubeUrl(url);
-  const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(clean)}&format=json`);
+  let res;
+  try {
+    res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(clean)}&format=json`, { signal: AbortSignal.timeout(8000) });
+  } catch {
+    throw fail('YouTube ne répond pas pour le moment : réessayez, ou écrivez le titre à la main.', 503);
+  }
   if (!res.ok) throw fail('Vidéo introuvable ou privée sur YouTube.', 404);
   const { title = '' } = await res.json();
   return { url: clean, title, ...formatVideoTitle(title, { teachers: await getTeachers() }) };

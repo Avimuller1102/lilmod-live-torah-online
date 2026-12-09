@@ -360,6 +360,13 @@ const BACKUP_KEYS = ['courses', 'rules', 'teachers', 'series', 'videos', 'settin
 async function backup() {
   const out = { version: 1, exportedAt: new Date().toISOString() };
   for (const k of BACKUP_KEYS) out[k] = await readJSON(k, null);
+  // Images téléversées (photos d'intervenants, affiches) : incluses pour qu'une restauration ne les perde pas.
+  const ids = new Set([...JSON.stringify(out).matchAll(/\/api\/v1\/media\/([a-zA-Z0-9_-]+)/g)].map((m) => m[1]));
+  out.media = {};
+  for (const id of ids) {
+    const m = await readJSON(`media-${id}`, null);
+    if (m?.data) out.media[id] = m;
+  }
   return out;
 }
 
@@ -371,6 +378,9 @@ async function restore(input, user) {
   const snapshotKey = `backup-${Date.now()}`;
   await writeJSON(snapshotKey, before);
   for (const k of BACKUP_KEYS) if (data[k] !== undefined && data[k] !== null) await writeJSON(k, data[k]);
+  for (const [id, m] of Object.entries(data.media || {})) {
+    if (/^[a-zA-Z0-9_-]+$/.test(id) && m?.data && /^image\/(webp|jpeg|png)$/.test(m.type)) await writeJSON(`media-${id}`, m);
+  }
   await log('sauvegarde.restaurée', { snapshotAvantRestauration: snapshotKey }, { user });
   return { ok: true, snapshotKey };
 }

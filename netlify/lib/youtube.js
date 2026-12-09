@@ -100,6 +100,7 @@ export async function searchChannel(handle, query) {
   try {
     const res = await fetch(`https://www.youtube.com/${handle}/search?query=${encodeURIComponent(query)}`, {
       headers: { 'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'fr', Cookie: 'CONSENT=YES+1' },
+      signal: AbortSignal.timeout(6000), // YouTube lent : on abandonne cette recherche sans bloquer les autres
     });
     if (!res.ok) return [];
     const html = await res.text();
