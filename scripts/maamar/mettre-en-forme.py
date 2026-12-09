@@ -23,9 +23,10 @@ from pathlib import Path
 
 import docx
 from docx.oxml.ns import qn
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
 
 ICI = Path(__file__).resolve().parent
-MODELE = ICI / 'modele-entete.docx'
+MODELE = ICI / 'modele.docx'  # 5 paragraphes d'en-tête + le bloc de fin (LILMOD-FLASH, logo, signature)
 A = 'http://schemas.openxmlformats.org/drawingml/2006/main'
 R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 
@@ -100,17 +101,45 @@ def construire(entree, titre, paracha, sortie):
         if jc is not None and jc.get(qn('w:val')) in ('both', 'distribute'):
             ppr.remove(jc)
 
-    # 2. Copier l'en-tête du modèle (בס"ד, logo, PARACHAT, titre, ligne vide)
-    entete = [copy.deepcopy(p._p) for p in modele.paragraphs[:5]]
-    for el in entete:
+    # 2. Copier l'en-tête (בס"ד, logo, PARACHAT, titre, ligne vide) et le bloc de fin du modèle
+    def copier(p):
+        el = copy.deepcopy(p._p)
         for blip in el.iter(f'{{{A}}}blip'):
-            ancien = blip.get(f'{{{R}}}embed')
-            image = modele.part.related_parts[ancien]
+            image = modele.part.related_parts[blip.get(f'{{{R}}}embed')]
             nouveau, _ = doc.part.get_or_add_image(io.BytesIO(image.blob))
             blip.set(f'{{{R}}}embed', nouveau)
+        for lien in el.iter(qn('w:hyperlink')):
+            ancien = lien.get(qn('r:id'))
+            if ancien:
+                url = modele.part.rels[ancien].target_ref
+                lien.set(qn('r:id'), doc.part.relate_to(url, RT.HYPERLINK, is_external=True))
+        return el
+    entete = [copier(p) for p in modele.paragraphs[:5]]
+    fin = [copier(p) for p in modele.paragraphs[5:]]
     corps = doc.element.body
     for k, el in enumerate(entete):
         corps.insert(k, el)
+    # lignes vides à la fin du texte reçu : retirées (sinon un grand blanc avant le bloc de fin)
+    while doc.paragraphs and not doc.paragraphs[-1].text.strip() and not doc.paragraphs[-1]._p.xpath('.//w:drawing'):
+        doc.paragraphs[-1]._p.getparent().remove(doc.paragraphs[-1]._p)
+    # le lien LILMOD-FLASH garde son aspect de lien (bleu souligné) même sans le style « Lien hypertexte »
+    for el in fin:
+        for lien in el.iter(qn('w:hyperlink')):
+            for r in lien.iter(qn('w:r')):
+                rpr = r.find(qn('w:rPr'))
+                if rpr is None:
+                    rpr = r.makeelement(qn('w:rPr'), {})
+                    r.insert(0, rpr)
+                if rpr.find(qn('w:color')) is None:
+                    rpr.append(rpr.makeelement(qn('w:color'), {qn('w:val'): '467886'}))
+                if rpr.find(qn('w:u')) is None:
+                    rpr.append(rpr.makeelement(qn('w:u'), {qn('w:val'): 'single'}))
+    sect = corps.find(qn('w:sectPr'))
+    for el in fin:
+        if sect is not None:
+            sect.addprevious(el)
+        else:
+            corps.append(el)
     p_paracha, p_titre = doc.paragraphs[2], doc.paragraphs[3]
     remplacer_texte(p_paracha, f'PARACHAT {paracha.upper()}')
     # Le paragraphe du titre commence par une espace insécable puis un saut de ligne : on les garde.
