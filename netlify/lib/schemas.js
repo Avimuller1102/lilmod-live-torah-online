@@ -111,7 +111,7 @@ export const settingsSchema = z.object({
       weeklyTag: z.string().trim().max(80).default(''),
       testEmails: z.array(z.string().trim().email()).max(5).default([]),
     })
-    .default({}),
+    .prefault({}),
   daily: z
     .object({
       prepareHour: z.number().int().min(0).max(23).default(7),
@@ -119,7 +119,7 @@ export const settingsSchema = z.object({
       autoSend: z.boolean().default(false),
       autoPrepare: z.boolean().default(false),
     })
-    .default({}),
+    .prefault({}),
   weekly: z
     .object({
       sendDay: z.number().int().min(0).max(6).default(0),
@@ -127,7 +127,7 @@ export const settingsSchema = z.object({
       title: z.string().trim().max(160).default('Programme de la semaine LILMOD et Midreshet Yehouda-Manitou'),
       posters: z.record(z.string().regex(/^\d{4}-\d{2}-\d{2}$/), localUrl).default({}),
     })
-    .default({}),
+    .prefault({}),
   liveSendingEnabled: z.boolean().default(false),
 });
 
@@ -147,7 +147,7 @@ export const chabbatSchema = z.object({
     .array(z.object({ url, teacher: text(120), text: text(400) }))
     .max(10)
     .default([]),
-  print: z.object({ url, author: text(120), title: text(300) }).default({}),
+  print: z.object({ url, author: text(120), title: text(300) }).prefault({}),
   announcement: text(4000),
   sefer: z.boolean().default(true),
   seferUrl: url,
