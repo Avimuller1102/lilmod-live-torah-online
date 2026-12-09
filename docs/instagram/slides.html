@@ -1,0 +1,90 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0F1E36;--navy2:#172C4D;--gold:#C4A963;--orange:#EFA52F;--cream:#F7F1E3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ddd;font-family:Inter,sans-serif}
+.s{width:1080px;height:1350px;position:relative;overflow:hidden;padding:90px}
+.navy{background:radial-gradient(120% 90% at 80% 0%,#23406b 0%,var(--navy) 60%);color:#fff}
+.cream{background:var(--cream);color:var(--navy)}
+.kicker{font:600 30px Inter;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:104px;line-height:1.02;margin-top:40px}
+.big{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;font-size:84px;line-height:1.15}
+.foot{position:absolute;left:90px;right:90px;bottom:80px;display:flex;justify-content:space-between;align-items:center;font:600 30px Inter}
+.logo{height:84px;width:84px;border-radius:50%;background:#fff;padding:10px;object-fit:contain}
+.swipe{color:var(--gold)}
+.bar{width:120px;height:8px;background:var(--orange);border-radius:4px;margin:50px 0}
+.he{font-family:"Frank Ruhl Libre",serif;font-size:56px;color:var(--gold);direction:rtl}
+.dots{display:flex;gap:12px}.dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.3)}.dots i.on{background:var(--gold)}
+.cream .dots i{background:rgba(15,30,54,.2)}.cream .dots i.on{background:var(--orange)}
+.photo{position:absolute;inset:0;background-size:cover;background-position:center}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,30,54,.15) 0%,rgba(15,30,54,.55) 45%,rgba(15,30,54,.97) 75%)}
+.course{display:flex;gap:30px;align-items:baseline;padding:24px 0;border-bottom:2px solid rgba(196,169,99,.35)}
+.course b{font:700 60px Fraunces,serif;color:var(--orange);min-width:60px}
+.course div{font:600 40px Inter}.course small{display:block;font:400 32px Inter;opacity:.8;margin-top:8px}
+.pill{display:inline-block;background:var(--orange);color:var(--navy);font:700 32px Inter;padding:18px 34px;border-radius:999px}
+</style></head><body>
+
+<!-- 1 Carrousel paracha : couverture -->
+<section class="s navy" id="s1">
+  <div class="kicker">Parachat Mikets</div>
+  <h1>Pourquoi Pharaon rêve-t-il comme un Hébreu&nbsp;?</h1>
+  <div class="bar"></div>
+  <p style="font:400 40px/1.4 Inter;opacity:.85;max-width:820px">Ce que le rêve de Pharaon change pour toute l'Égypte, et pour nous.</p>
+  <div class="foot"><span>Un petit mot sur la paracha · Haim Rotenberg</span><span class="swipe">Glissez →</span></div>
+</section>
+
+<!-- 2 Carrousel : slide citation -->
+<section class="s cream" id="s2">
+  <div class="kicker" style="color:#B8860B">Mikets · 3/6</div>
+  <p class="he" style="margin-top:70px">וַיְהִי מִקֵּץ שְׁנָתַיִם יָמִים וּפַרְעֹה חֹלֵם</p>
+  <p style="font:400 36px/1.4 Inter;margin-top:20px;opacity:.75">« Et il arriva à la fin de deux années pleines, et Pharaon rêve… » (41, 1)</p>
+  <div class="bar"></div>
+  <p class="big">« L'homme a désormais dans ses mains sa destinée.&nbsp;»</p>
+  <div class="foot"><span>Haim Rotenberg</span><div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div></div>
+</section>
+
+<!-- 3 Carrousel : dernière slide (appel à l'action) -->
+<section class="s navy" id="s3" style="display:flex;flex-direction:column;justify-content:center">
+  <img class="logo" src="lilmod-fleur.webp" style="width:140px;height:140px">
+  <h1 style="font-size:84px">L'article complet vous attend.</h1>
+  <div class="bar"></div>
+  <p style="font:400 40px/1.5 Inter;opacity:.9">📩 Recevez-le chaque mercredi :<br><b>lien en bio → LILMOD Flash</b></p>
+  <p style="font:400 40px/1.5 Inter;opacity:.9;margin-top:30px">🔖 Enregistrez ce post pour le relire à Chabat<br>📤 Envoyez-le à quelqu'un qui étudie la paracha</p>
+  <div class="foot"><span>lilmod.fr</span><div class="dots"><i></i><i></i><i></i><i></i><i></i><i class="on"></i></div></div>
+</section>
+
+<!-- 4 La paracha en 4 cours -->
+<section class="s navy" id="s4">
+  <div class="kicker">Mikets · Le RDV du mercredi</div>
+  <h1 style="font-size:80px;margin-top:30px">La paracha en 4 cours.<br><span style="color:var(--orange)">Lequel choisissez-vous&nbsp;?</span></h1>
+  <div style="margin-top:20px">
+    <div class="course"><b>1</b><div>Rav Ben Ichay<small>« Où sont-elles passées ? »</small></div></div>
+    <div class="course"><b>2</b><div>Rav Fiszon<small>« Je suis le garant de mon frère ! »</small></div></div>
+    <div class="course"><b>3</b><div>Dr Michael Gross<small>« Pourquoi Yossef n'a-t-il pas envoyé de message à son père ? »</small></div></div>
+    <div class="course"><b>4</b><div>Rav Itshak Chouraqui<small>« Paracha Mikets et le Mizmor 40 »</small></div></div>
+  </div>
+  <div class="foot"><span>Répondez 1, 2, 3 ou 4 en commentaire 👇</span><img class="logo" src="lilmod-fleur.webp"></div>
+</section>
+
+<!-- 5 Couverture de Reel -->
+<section class="s" id="s5" style="color:#fff">
+  <div class="photo" style="background-image:url(fiszon-yt.jpg);transform:scale(1.45)"></div><div class="shade"></div>
+  <div style="position:absolute;left:90px;right:90px;bottom:200px">
+    <span class="pill">▶ 60 secondes</span>
+    <p class="big" style="margin-top:40px;font-size:96px">« Je suis le garant de mon frère&nbsp;! »</p>
+    <p style="font:600 40px Inter;margin-top:30px;color:var(--gold)">Rav Fiszon · Parachat Mikets</p>
+  </div>
+  <div class="foot"><span>Le cours entier sur YouTube · lien en bio</span><img class="logo" src="lilmod-fleur.webp"></div>
+</section>
+
+<!-- 6 Témoignage -->
+<section class="s cream" id="s6">
+  <div class="kicker" style="color:#B8860B">Ils ont fait leur Alya</div>
+  <p style="font:700 260px/0.8 Fraunces,serif;color:var(--orange);margin-top:60px">“</p>
+  <p class="big" style="font-size:88px">C'est moi qui ai dit à mon mari&nbsp;: on part&nbsp;!</p>
+  <div class="bar"></div>
+  <p style="font:400 36px/1.5 Inter;opacity:.8;max-width:860px">« Pendant 15 ans, mon mari voulait faire son Alya, mais moi, je refusais. En découvrant les cours sur LILMOD, mon regard sur Israël a complètement changé. »</p>
+  <div class="foot"><span>Catherine Benhamou · 48 ans · Paris</span><img class="logo" src="lilmod-fleur.webp"></div>
+</section>
+</body></html>
