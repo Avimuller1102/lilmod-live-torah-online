@@ -5,7 +5,7 @@
 import Carousel from '@/components/Carousel';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, CalendarDays, Mail, MessageCircle } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, Flame, Landmark, Lightbulb, Mail, MessageCircle, Newspaper, ScrollText, Sun, Library, HandHeart, type LucideIcon } from 'lucide-react';
 import { teacherById, useCatalog, useProgramme, usePublicSettings } from '@/lib/api';
 import { CardSkeleton, SectionHeader, TeacherAvatar, VideoCard } from '@/components/ui';
 import { formatDayKey, localDateKey, localTime, weekOf, WEEKDAYS_FR } from '../../../shared/time.js';
@@ -109,6 +109,18 @@ export function LatestReplays() {
 
 /* Thèmes ------------------------------------------------------------------ */
 
+const THEME_STYLE: Record<string, { icon: LucideIcon; tone: string }> = {
+  paracha: { icon: ScrollText, tone: 'bg-amber-50 text-amber-700' },
+  'rav-kook': { icon: Sun, tone: 'bg-orange-50 text-orange-700' },
+  tefila: { icon: HandHeart, tone: 'bg-rose-50 text-rose-700' },
+  fetes: { icon: Flame, tone: 'bg-yellow-50 text-yellow-700' },
+  pensee: { icon: Lightbulb, tone: 'bg-violet-50 text-violet-700' },
+  israel: { icon: Landmark, tone: 'bg-sky-50 text-sky-700' },
+  tanakh: { icon: BookOpen, tone: 'bg-emerald-50 text-emerald-700' },
+  talmud: { icon: Library, tone: 'bg-indigo-50 text-indigo-700' },
+  actualite: { icon: Newspaper, tone: 'bg-slate-100 text-slate-700' },
+};
+
 export function Themes() {
   const { data } = useCatalog();
   const categories = data?.categories || [];
@@ -121,12 +133,21 @@ export function Themes() {
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {categories.map((c) => (
             <li key={c.id}>
-              <Link to={`/cours?theme=${c.id}`} className="group flex h-full min-h-[84px] items-center justify-between gap-3 rounded-2xl border border-neutral-200/80 bg-white p-4 transition-colors hover:border-accent-300 hover:bg-accent-50/40">
-                <span>
+              <Link to={`/cours?theme=${c.id}`} className="group flex h-full min-h-[84px] flex-col items-start gap-2.5 rounded-2xl border border-neutral-200/80 bg-white p-4 transition hover:-translate-y-0.5 sm:flex-row sm:items-center sm:gap-3 hover:border-accent-300 hover:shadow-[0_18px_40px_-30px_rgba(16,36,61,0.5)]">
+                {(() => {
+                  const st = THEME_STYLE[c.id] || { icon: BookOpen, tone: 'bg-accent-50 text-accent-700' };
+                  const Icon = st.icon;
+                  return (
+                    <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 ${st.tone}`}>
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                  );
+                })()}
+                <span className="min-w-0 flex-1">
                   <span className="block font-display text-[17px] font-semibold leading-snug text-neutral-950">{c.label}</span>
                   <span className="text-xs text-neutral-500">{c.count} cours</span>
                 </span>
-                <BookOpen className="h-5 w-5 flex-shrink-0 text-accent-500 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                <ArrowRight className="hidden h-4 w-4 flex-shrink-0 text-neutral-300 transition group-hover:translate-x-0.5 group-hover:text-accent-600 sm:block" aria-hidden="true" />
               </Link>
             </li>
           ))}

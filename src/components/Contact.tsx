@@ -216,7 +216,7 @@ const Contact = () => {
                 className={`w-full flex items-center justify-center gap-3 py-3.5 md:py-4 px-6 rounded-lg font-semibold transition-all duration-300 ${
                   status === 'submitting'
                     ? 'bg-neutral-300 cursor-not-allowed'
-                    : 'bg-primary-500 hover:bg-primary-600 text-white hover:shadow-blue-lg hover:-translate-y-1'
+                    : 'bg-primary-800 hover:bg-primary-900 text-white hover:shadow-blue-lg hover:-translate-y-0.5'
                 }`}
               >
                 {status === 'submitting' ? (

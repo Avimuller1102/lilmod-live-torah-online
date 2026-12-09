@@ -73,14 +73,18 @@ const AudioLibrary = () => {
           </div>
         </div>
 
-        <div className={`mb-8 overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm transition-all delay-100 duration-400 ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
+        <div className={`relative mb-8 min-h-[352px] overflow-hidden rounded-2xl bg-gradient-to-br from-[#1f1f1f] to-[#121212] shadow-sm transition-all delay-100 duration-400 ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/70" aria-hidden="true">
+            <Headphones className="h-8 w-8 text-[#1DB954]" />
+            <span className="text-sm">Chargement du lecteur Spotify…</span>
+          </div>
           <iframe
             src="https://open.spotify.com/embed/show/5oJ8bkMtw0hR1iRxomrSRR?theme=0"
             width="100%"
             height="352"
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
             loading="lazy"
-            className="block"
+            className="relative block"
             title="Podcast LILMOD sur Spotify"
           />
         </div>
