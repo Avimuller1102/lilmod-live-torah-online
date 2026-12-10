@@ -48,6 +48,7 @@ export const CHABBAT_DEFAULTS = {
   seferUrl: 'https://chat.whatsapp.com/EjR8x4UZ9OiBw9plkVgEAD',
   flashUrl: 'https://chat.whatsapp.com/Fcl0fJAqPuP1I765es4oLq',
   subject: 'Votre RDV spécial Chabat',
+  insta: { hook: '', subtitle: '', verseHe: '', verseFr: '', quote: '', testimonial: 0 },
 };
 
 const TITLE_PREFIX = /^(rav|rabbi|rabbanit|dr\.?|docteur|prof\.?|professeur|mme|madame|m\.|monsieur)\s/i;

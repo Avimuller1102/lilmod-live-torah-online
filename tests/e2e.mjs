@@ -187,6 +187,24 @@ try {
     if (shots) await page.screenshot({ path: `${shots}/admin-newsletter.png` });
   });
 
+  await step('RDV Chabat : visuels Instagram dessinés et enregistrés', async () => {
+    await page.goto(`${BASE}/admin/chabbat?date=2026-12-16`);
+    await page.locator('#ig-hook').waitFor();
+    await page.fill('#ig-hook', 'Pourquoi Pharaon rêve-t-il comme un Hébreu ?');
+    await page.fill('#ig-quote', 'L’homme a désormais dans ses mains sa destinée.');
+    assert.equal(await page.locator('canvas[data-visual]').count(), 5);
+    await page.waitForTimeout(800);
+    const drawn = await page.locator('canvas[data-visual="carrousel-1"]').evaluate((c) => c.getContext('2d').getImageData(100, 100, 1, 1).data[3]);
+    assert.equal(drawn, 255);
+    assert.match(await page.locator('pre').first().innerText(), /Pharaon rêve-t-il[\s\S]*#LILMOD/);
+    await page.getByRole('button', { name: 'Enregistrer' }).first().click();
+    await page.getByText('Enregistré.').waitFor();
+    await page.reload();
+    await page.locator('#ig-hook').waitFor();
+    await page.waitForFunction(() => document.querySelector('#ig-hook')?.value);
+    assert.equal(await page.inputValue('#ig-quote'), 'L’homme a désormais dans ses mains sa destinée.');
+  });
+
   await step('Modifier un horaire : visible immédiatement sur le site', async () => {
     const res = await page.request.get(`${BASE}/api/admin/courses`);
     const { courses } = await res.json();

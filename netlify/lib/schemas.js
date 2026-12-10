@@ -153,4 +153,7 @@ export const chabbatSchema = z.object({
   seferUrl: url,
   flashUrl: url,
   subject: text(150),
+  insta: z
+    .object({ hook: text(200), subtitle: text(300), verseHe: text(500), verseFr: text(500), quote: text(600), testimonial: z.number().int().min(0).max(20).default(0) })
+    .prefault({}),
 });

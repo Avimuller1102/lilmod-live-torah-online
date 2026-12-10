@@ -99,6 +99,7 @@ Menu **RDV Chabat** : l'envoi habituel du mercredi à 19h00 (heure d'Israël).
 3. Facultatif : une **annonce** pour l'e-mail (événement partenaire…), le bloc SEFER.
 4. À droite : les deux messages WhatsApp **« A écouter ! »** et **« A imprimer ! »** sont prêts (bouton **Copier** ou **Ouvrir dans WhatsApp**), et l'aperçu de l'e-mail.
 5. **Créer le brouillon Mailchimp**, puis **Envoyer un test**. Programmez-le pour mercredi 19h00 dans Mailchimp (ou ici si les envois réels sont autorisés).
+6. **Visuels Instagram** (même page) : écrivez l'accroche, copiez une phrase exacte de l'article comme citation (et le verset si vous voulez). Le site dessine 5 images au format Instagram avec le logo LILMOD : carrousel en 3 images, « La paracha en 4 cours » et un témoignage d'Alya. **Télécharger les 5 visuels**, puis **Copier** la légende proposée. Publiez le carrousel le mercredi et le post des cours le jeudi.
 
 La saisie est enregistrée pour chaque semaine ; la semaine suivante reprend l'auteur et les réglages.
 

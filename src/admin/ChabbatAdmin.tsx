@@ -8,9 +8,10 @@ import { useSearchParams } from 'react-router-dom';
 import { Check, Copy, Loader2, Mail, MessageCircle, Plus, Save, Search, Send, Trash2 } from 'lucide-react';
 import { adminApi, useAdmin } from './api';
 import { Field, Panel, Pill, btn, useFlash } from './ui';
+import InstagramPanel, { type Insta } from './InstagramPanel';
 import type { Session } from './AdminApp';
 import { addDaysToKey, formatDayKey } from '../../shared/time.js';
-import { emailChabbat, nextWednesdayKey, whatsappEcouter, whatsappImprimer } from '../../shared/chabbat.js';
+import { CHABBAT_DEFAULTS, emailChabbat, nextWednesdayKey, whatsappEcouter, whatsappImprimer } from '../../shared/chabbat.js';
 import { previewMergeTags, whatsappShareUrl } from '../../shared/messages.js';
 
 type Video = { url: string; teacher: string; text: string; loading?: boolean; error?: string };
@@ -24,6 +25,7 @@ type Form = {
   seferUrl: string;
   flashUrl: string;
   subject: string;
+  insta: Insta;
 };
 
 const STATUS_LABEL: Record<string, string> = { prepared: 'préparé', draft: 'brouillon Mailchimp', test: 'test envoyé', scheduled: 'programmé', sent: 'envoyé', failed: 'échec' };
@@ -44,7 +46,7 @@ export default function ChabbatAdmin({ session }: { session: Session }) {
   useEffect(() => {
     if (data?.form) {
       const f = data.form as Form;
-      setForm({ ...f, videos: f.videos.length ? f.videos : [emptyVideo(), emptyVideo(), emptyVideo(), emptyVideo()] });
+      setForm({ ...f, insta: { ...CHABBAT_DEFAULTS.insta, ...(f.insta || {}) }, videos: f.videos.length ? f.videos : [emptyVideo(), emptyVideo(), emptyVideo(), emptyVideo()] });
       dirty.current = false;
     }
   }, [data]);
@@ -267,6 +269,20 @@ export default function ChabbatAdmin({ session }: { session: Session }) {
                 <Field label="Auteur" htmlFor="ch-print-author"><input id="ch-print-author" className="field" value={form.print.author} onChange={(e) => update((f) => ({ ...f, print: { ...f.print, author: e.target.value } }))} /></Field>
                 <Field label="Titre de l'étude" htmlFor="ch-print-title"><input id="ch-print-title" className="field" value={form.print.title} onChange={(e) => update((f) => ({ ...f, print: { ...f.print, title: e.target.value } }))} /></Field>
               </div>
+            </Panel>
+
+            <Panel title="Visuels Instagram">
+              <InstagramPanel
+                date={date}
+                paracha={form.paracha}
+                author={form.print.author || 'Haim Rotenberg'}
+                insta={form.insta}
+                courses={clean(form).videos.map((v) => ({ teacher: v.teacher, text: v.text }))}
+                onChange={(patch) => update((f) => ({ ...f, insta: { ...f.insta, ...patch } }))}
+              />
+              <button type="button" className={`${btn.outline} mt-4`} disabled={!!busy} onClick={() => save()}>
+                <Save className="h-4 w-4" aria-hidden="true" /> Enregistrer
+              </button>
             </Panel>
 
             <Panel title="E-mail : compléments">
