@@ -35,7 +35,7 @@ const Footer = () => {
           {/* Brand Column */}
           <div className="lg:col-span-1">
             <Link to="/" className="flex items-center gap-3 mb-4 md:mb-6">
-              <img
+              <img decoding="async"
                 src={IMAGES.logo}
                 alt="LILMOD"
                 className="w-12 h-12 md:w-14 md:h-14 rounded-full border-2 border-accent-500"
@@ -59,7 +59,7 @@ const Footer = () => {
               <span className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-200/70">
                 Un programme de
               </span>
-              <img
+              <img decoding="async"
                 src={IMAGES.torahMitzionLogo}
                 alt="Torah MiTzion"
                 width={226}
@@ -184,7 +184,7 @@ const Footer = () => {
                   key={partner.id}
                   className="flex items-center gap-3 p-3 bg-white/10 rounded-xl"
                 >
-                  <img
+                  <img decoding="async"
                     src={partner.logo}
                     alt={partner.name}
                     className="w-8 h-8 md:w-10 md:h-10 flex-shrink-0 object-contain rounded bg-white/10"

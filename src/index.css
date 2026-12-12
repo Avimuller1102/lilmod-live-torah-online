@@ -147,7 +147,6 @@
     opacity: 0;
     transform: translate3d(0, 20px, 0);
     transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out);
-    will-change: opacity, transform;
   }
 
   .reveal.visible {
@@ -159,7 +158,6 @@
     opacity: 0;
     transform: translate3d(0, 15px, 0);
     transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out);
-    will-change: opacity, transform;
   }
 
   .reveal-fast.visible {
@@ -224,7 +222,7 @@
 
   .btn-ghost-light {
     @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-2.5 font-semibold
-           text-white backdrop-blur transition-colors duration-200 hover:bg-white/20;
+           text-white transition-colors duration-200 hover:bg-white/20;
   }
 
   .field {
@@ -242,7 +240,7 @@
   }
 
   .glass {
-    @apply bg-white/80 backdrop-blur-xl border border-white/50 shadow-sm;
+    @apply bg-white/95 border border-white/50 shadow-sm;
   }
 
   .bg-gradient-hero {

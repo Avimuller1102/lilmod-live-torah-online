@@ -31,7 +31,7 @@ export const SeriesListPage = () => {
                 return (
                   <li key={s.id}>
                     <Link to={`/series/${s.id}`} className="flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white hover:border-accent-300">
-                      {eps[0] && <img src={eps[0].thumbnail} alt="" loading="lazy" width={480} height={270} className="aspect-video w-full object-cover" />}
+                      {eps[0] && <img decoding="async" src={eps[0].thumbnail} alt="" loading="lazy" width={480} height={270} className="aspect-video w-full object-cover" />}
                       <span className="flex flex-1 flex-col p-4">
                         <span className="font-display text-lg font-semibold text-neutral-950">{s.title}</span>
                         {teacher && <span className="mt-1 text-sm text-accent-700">{teacher.name}</span>}
@@ -95,7 +95,7 @@ export const SeriesPage = () => {
                 <li key={v.id}>
                   <Link to={videoPath(v)} className="group flex items-center gap-4 rounded-2xl border border-neutral-200/80 bg-white p-3 hover:border-primary-300">
                     <span className="w-8 flex-shrink-0 text-center font-display text-lg font-semibold text-accent-600">{v.episode ?? i + 1}</span>
-                    <img src={v.thumbnail} alt="" width={160} height={90} loading="lazy" className="h-[56px] w-[100px] flex-shrink-0 rounded-lg object-cover sm:h-[72px] sm:w-[128px]" />
+                    <img decoding="async" src={v.thumbnail} alt="" width={160} height={90} loading="lazy" className="h-[56px] w-[100px] flex-shrink-0 rounded-lg object-cover sm:h-[72px] sm:w-[128px]" />
                     <span className="min-w-0">
                       <span className="line-clamp-2 font-semibold leading-snug text-neutral-900 group-hover:text-primary-700">{v.title}</span>
                       <span className="text-xs text-neutral-500">{formatShortDate(v.publishedAt)}</span>

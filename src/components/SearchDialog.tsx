@@ -70,7 +70,7 @@ export function SearchResults({ query, results, catalog, onNavigate, limit = 6 }
         group(
           'Vidéos',
           results.videos.slice(0, limit * 2).map((v) =>
-            row(videoPath(v), v.title, teacherById(teachers, v.teacherId)?.name, <img src={v.thumbnail} alt="" width={64} height={36} loading="lazy" className="h-9 w-16 flex-shrink-0 rounded object-cover" />),
+            row(videoPath(v), v.title, teacherById(teachers, v.teacherId)?.name, <img decoding="async" src={v.thumbnail} alt="" width={64} height={36} loading="lazy" className="h-9 w-16 flex-shrink-0 rounded object-cover" />),
           ),
         )}
     </div>

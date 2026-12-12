@@ -1,48 +1,51 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 
 /**
- * Suivi du défilement en une seule écoute (requestAnimationFrame) :
- * - progression de lecture (0 → 1)
- * - section actuellement visible (pour surligner le menu)
+ * Suivi du défilement sans re-rendu à chaque image :
+ * - `scrolled` (> 20 px) et `farDown` (> 900 px) ne changent d'état React qu'au franchissement du seuil ;
+ * - la barre de progression est mise à jour directement sur l'élément (transform), hors React.
+ * Une seule écoute passive, regroupée par requestAnimationFrame, sans lecture de mise en page.
  */
-export function useScrollState(sectionIds: readonly string[]) {
-  const [progress, setProgress] = useState(0);
-  const [scrollY, setScrollY] = useState(0);
-  const [active, setActive] = useState<string | null>(null);
+export function useScrollState(): { scrolled: boolean; farDown: boolean; progressRef: RefObject<HTMLDivElement> } {
+  const [scrolled, setScrolled] = useState(false);
+  const [farDown, setFarDown] = useState(false);
+  const progressRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let frame = 0;
-
+    let max = 0;
+    const measure = () => {
+      max = document.documentElement.scrollHeight - window.innerHeight;
+    };
     const update = () => {
       frame = 0;
       const y = window.scrollY;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollY(y);
-      setProgress(max > 0 ? Math.min(1, y / max) : 0);
-
-      // La section active est la dernière dont le haut a dépassé le tiers de l'écran.
-      const marker = y + window.innerHeight * 0.33;
-      let current: string | null = null;
-      for (const id of sectionIds) {
-        const element = document.getElementById(id);
-        if (element && element.offsetTop <= marker) current = id;
-      }
-      setActive(current);
+      setScrolled(y > 20);
+      setFarDown(y > 900);
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
     };
-
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
     };
+    const onResize = () => {
+      measure();
+      onScroll();
+    };
 
+    measure();
     update();
+    // La hauteur de la page change quand les sections se chargent : on la remesure sans écouter chaque image.
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    observer?.observe(document.body);
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     return () => {
+      observer?.disconnect();
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [sectionIds]);
+  }, []);
 
-  return { progress, scrollY, active };
+  return { scrolled, farDown, progressRef };
 }

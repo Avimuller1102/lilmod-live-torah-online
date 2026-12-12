@@ -18,15 +18,12 @@ export const MAIN_NAV = [
   { label: 'À propos', to: '/#about' },
 ];
 
-const NO_SECTIONS: string[] = [];
-
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const { progress, scrollY } = useScrollState(NO_SECTIONS);
+  const { scrolled, farDown, progressRef } = useScrollState();
   const location = useLocation();
   const settings = usePublicSettings();
-  const scrolled = scrollY > 20;
   const solid = scrolled || isOpen;
 
   useEffect(() => setIsOpen(false), [location.pathname, location.hash]);
@@ -63,12 +60,12 @@ const Navbar = () => {
 
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,padding] duration-300 ${
-          solid ? 'bg-white/95 py-2 shadow-sm ring-1 ring-neutral-900/5 backdrop-blur-xl' : 'bg-transparent py-3 md:py-4'
+          solid ? 'bg-white py-2 shadow-sm ring-1 ring-neutral-900/5' : 'bg-transparent py-3 md:py-4'
         }`}
       >
         <div className="container-custom flex items-center justify-between gap-3">
           <Link to="/" className="flex min-w-0 items-center gap-3" aria-label="LILMOD – accueil">
-            <img src={IMAGES.logo} alt="" width={44} height={44} className="h-11 w-11 rounded-full border-2 border-accent-400 bg-white object-cover" />
+            <img decoding="async" src={IMAGES.logo} alt="" width={44} height={44} className="h-11 w-11 rounded-full border-2 border-accent-400 bg-white object-cover" />
             <span className="flex min-w-0 flex-col">
               <span className={`font-display text-xl font-bold leading-none ${solid ? 'text-primary-900' : 'text-white'}`}>LILMOD</span>
               <span className={`mt-1 truncate text-[11px] font-semibold uppercase tracking-[0.14em] ${solid ? 'text-accent-700' : 'text-accent-200'}`}>
@@ -134,7 +131,8 @@ const Navbar = () => {
 
         <div
           className={`pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-gradient-to-r from-accent-400 to-accent-600 transition-opacity ${scrolled ? 'opacity-100' : 'opacity-0'}`}
-          style={{ transform: `scaleX(${progress})` }}
+          ref={progressRef}
+          style={{ transform: 'scaleX(0)' }}
           aria-hidden="true"
         />
 
@@ -163,7 +161,7 @@ const Navbar = () => {
       </header>
 
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
-      <BackToTop visible={scrollY > 900 && !isOpen} />
+      <BackToTop visible={farDown && !isOpen} />
     </>
   );
 };

@@ -74,7 +74,7 @@ const ProgrammePage = () => {
       <section className="section-padding pt-4 md:pt-10">
         <div className="container-custom">
           {/* Navigation de semaine */}
-          <div className="sticky top-[60px] z-30 -mx-5 mb-6 border-b border-neutral-200/80 bg-[#F7F3EC]/95 px-5 py-3 backdrop-blur sm:static sm:mx-0 sm:rounded-2xl sm:border sm:bg-white sm:px-4">
+          <div className="sticky top-[60px] z-30 -mx-5 mb-6 border-b border-neutral-200/80 bg-[#F7F3EC] px-5 py-3 sm:static sm:mx-0 sm:rounded-2xl sm:border sm:bg-white sm:px-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => goWeek(-1)} className="flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-200 bg-white hover:border-primary-300" aria-label="Semaine précédente">

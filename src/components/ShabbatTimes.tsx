@@ -86,7 +86,7 @@ const ShabbatTimes = () => {
                 <select
                   value={country}
                   onChange={(event) => setCountry(event.target.value)}
-                  className="w-full rounded-lg border border-white/15 bg-white/10 px-4 py-3 font-semibold text-white backdrop-blur outline-none transition focus:border-accent-300"
+                  className="w-full rounded-lg border border-white/15 bg-white/10 px-4 py-3 font-semibold text-white outline-none transition focus:border-accent-300"
                 >
                   {COUNTRY_LABELS.map((item) => (
                     <option key={item.id} value={item.id} className="text-neutral-900">
@@ -101,7 +101,7 @@ const ShabbatTimes = () => {
                 <select
                   value={cityId}
                   onChange={(event) => setCityId(event.target.value)}
-                  className="w-full rounded-lg border border-white/15 bg-white/10 px-4 py-3 font-semibold text-white backdrop-blur outline-none transition focus:border-accent-300"
+                  className="w-full rounded-lg border border-white/15 bg-white/10 px-4 py-3 font-semibold text-white outline-none transition focus:border-accent-300"
                 >
                   {citiesForCountry.map((city) => (
                     <option key={city.id} value={city.id} className="text-neutral-900">
@@ -122,7 +122,7 @@ const ShabbatTimes = () => {
             </button>
           </div>
 
-          <div className="premium-card-3d rounded-xl border border-white/20 bg-white/10 p-1 shadow-2xl shadow-black/25 backdrop-blur-2xl">
+          <div className="premium-card-3d rounded-xl border border-white/20 bg-primary-900/50 p-1 shadow-2xl shadow-black/25">
             <div className="rounded-lg bg-gradient-to-br from-white/20 to-white/5 p-6 md:p-8">
               <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>

@@ -19,9 +19,9 @@ const HeroSection = () => {
   return (
     <section id="home" className="relative min-h-[100svh] overflow-hidden bg-gradient-hero text-white">
       <div className="absolute inset-0">
-        <div className="absolute inset-0 grid grid-cols-2 sm:grid-cols-4 opacity-[0.18] mix-blend-luminosity">
+        <div className="absolute inset-0 grid grid-cols-2 sm:grid-cols-4 opacity-[0.18]">
           {heroFaces.map((speaker) => (
-            <img
+            <img decoding="async"
               key={speaker.id}
               src={speaker.image}
               alt=""
@@ -37,7 +37,7 @@ const HeroSection = () => {
       <div className="container-custom relative z-10 flex min-h-[88svh] items-center pb-24 pt-28 md:min-h-[92svh] md:pb-32 md:pt-32">
         <div className="w-full min-w-0 max-w-4xl">
           <div
-            className={`mb-5 inline-flex items-center gap-3 rounded-full sm:mb-7 border border-white/20 bg-white/10 px-4 py-2 backdrop-blur transition-all duration-500 ${
+            className={`mb-5 inline-flex items-center gap-3 rounded-full sm:mb-7 border border-white/20 bg-white/10 px-4 py-2 transition-all duration-500 ${
               isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
             }`}
           >
@@ -53,7 +53,7 @@ const HeroSection = () => {
               isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
             }`}
           >
-            <img
+            <img decoding="async"
               src={IMAGES.logo}
               alt="Logo LILMOD"
               className="h-16 w-16 rounded-full border-3 border-accent-300/70 object-cover shadow-2xl"
@@ -69,7 +69,7 @@ const HeroSection = () => {
               className="ml-2 hidden border-l border-white/20 pl-5 sm:block"
               aria-label="Torah MiTzion - site officiel"
             >
-              <img
+              <img decoding="async"
                 src={IMAGES.torahMitzionLogo}
                 alt="Torah MiTzion"
                 width={226}
@@ -121,7 +121,7 @@ const HeroSection = () => {
               { icon: Youtube, value: '+2500', label: 'cours disponibles' },
               { icon: Radio, value: '+10', label: 'lives chaque semaine' },
             ].map(({ icon: Icon, value, label }) => (
-              <div key={label} className="rounded-xl border border-white/15 bg-primary-900/35 p-3 text-white backdrop-blur-xl sm:p-4">
+              <div key={label} className="rounded-xl border border-white/15 bg-primary-900/60 p-3 text-white sm:p-4">
                 <Icon className="mb-2 h-4 w-4 text-accent-200 sm:mb-3 sm:h-5 sm:w-5" aria-hidden="true" />
                 <div className="font-display text-xl font-bold text-white sm:text-3xl">{value}</div>
                 <div className="mt-0.5 text-[11px] leading-tight text-blue-50/75 sm:mt-1 sm:text-sm">{label}</div>

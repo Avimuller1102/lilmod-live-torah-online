@@ -32,7 +32,7 @@ export const TeachersPage = () => {
                 <li key={t.id}>
                   <Link to={`/intervenants/${t.id}`} className="group flex h-full items-center gap-4 rounded-2xl border border-neutral-200/80 bg-white p-4 hover:border-accent-300">
                     {t.photo ? (
-                      <img src={t.photo} alt="" width={88} height={88} loading="lazy" className="h-[88px] w-[88px] flex-shrink-0 rounded-2xl object-cover" />
+                      <img decoding="async" src={t.photo} alt="" width={88} height={88} loading="lazy" className="h-[88px] w-[88px] flex-shrink-0 rounded-2xl object-cover" />
                     ) : (
                       <TeacherAvatar teacher={t} size={88} />
                     )}
@@ -76,7 +76,7 @@ export const TeacherPage = () => {
       <section className="bg-gradient-hero pb-10 pt-28 text-white md:pb-14 md:pt-36">
         <div className="container-custom flex flex-col gap-6 sm:flex-row sm:items-center">
           {teacher.photo ? (
-            <img src={teacher.photo} alt={teacher.name} width={144} height={144} className="h-32 w-32 rounded-3xl border-2 border-accent-300/60 object-cover md:h-36 md:w-36" />
+            <img decoding="async" src={teacher.photo} alt={teacher.name} width={144} height={144} className="h-32 w-32 rounded-3xl border-2 border-accent-300/60 object-cover md:h-36 md:w-36" />
           ) : (
             <TeacherAvatar teacher={teacher} size={128} />
           )}
