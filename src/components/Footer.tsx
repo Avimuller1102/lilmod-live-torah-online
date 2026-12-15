@@ -116,7 +116,7 @@ const Footer = () => {
             <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-[15px] md:block md:space-y-3 md:text-base">
               {FOOTER_LINKS.map((link) => (
                 <li key={link.to}>
-                  <Link to={link.to} className="text-blue-200 hover:text-accent-300 transition-colors">
+                  <Link to={link.to} className="inline-flex min-h-[32px] items-center text-blue-200 transition-colors hover:text-accent-300 md:min-h-0">
                     {link.label}
                   </Link>
                 </li>
@@ -126,7 +126,7 @@ const Footer = () => {
                   href={SOCIAL_LINKS.linktree}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-accent-400 hover:text-accent-300 transition-colors"
+                  className="inline-flex min-h-[32px] items-center gap-2 text-accent-400 transition-colors hover:text-accent-300"
                 >
                   <ExternalLink className="w-4 h-4" />
                   Tous nos liens

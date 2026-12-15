@@ -68,7 +68,7 @@ const Navbar = () => {
             <img decoding="async" src={IMAGES.logo} alt="" width={44} height={44} className="h-11 w-11 rounded-full border-2 border-accent-400 bg-white object-cover" />
             <span className="flex min-w-0 flex-col">
               <span className={`font-display text-xl font-bold leading-none ${solid ? 'text-primary-900' : 'text-white'}`}>LILMOD</span>
-              <span className={`mt-1 truncate text-[11px] font-semibold uppercase tracking-[0.14em] ${solid ? 'text-accent-700' : 'text-accent-200'}`}>
+              <span className={`mt-1 hidden truncate text-[11px] font-semibold uppercase tracking-[0.14em] min-[360px]:block ${solid ? 'text-accent-700' : 'text-accent-200'}`}>
                 En direct d'Israël
               </span>
             </span>

@@ -82,7 +82,7 @@ const Support = () => {
                   { icon: Star, title: "Qualité Premium", desc: "Des enseignants d'exception depuis les plus grandes yeshivot d'Israël", color: "bg-accent-50 text-accent-700" },
                   { icon: Sparkles, title: "Impact Mondial", desc: "Des milliers d'apprenants en France, Israël, et partout dans le monde", color: "bg-accent-50 text-accent-700" },
                 ].map(({ icon: Icon, title, desc, color }, i) => (
-                  <div key={i} className="flex flex-col items-center gap-2 rounded-xl p-2 text-center transition-colors md:flex-row md:items-start md:gap-4 md:p-4 md:text-left md:hover:bg-neutral-50">
+                  <div key={i} className="flex flex-col items-center gap-2 rounded-xl p-2 text-center transition-colors md:p-4 lg:flex-row lg:items-start lg:gap-4 lg:text-left lg:hover:bg-neutral-50">
                     <div className={`w-10 h-10 md:w-12 md:h-12 ${color} rounded-lg flex items-center justify-center flex-shrink-0`}>
                       <Icon className="w-5 h-5 md:w-6 md:h-6" aria-hidden="true" />
                     </div>
