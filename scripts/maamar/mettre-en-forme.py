@@ -93,6 +93,11 @@ def construire(entree, titre, paracha, sortie):
         for att in ('w:asciiTheme', 'w:hAnsiTheme'):
             if r.get(qn(att)) == 'minorBidi':
                 r.set(qn(att), 'minorHAnsi')
+        # Arial forcé directement sur un passage français (texte collé) : même police que le reste.
+        for att, theme in (('w:ascii', 'w:asciiTheme'), ('w:hAnsi', 'w:hAnsiTheme')):
+            if r.get(qn(att)) == 'Arial' and r.get(qn(theme)) is None:
+                del r.attrib[qn(att)]
+                r.set(qn(theme), 'minorHAnsi')
     for p in doc.paragraphs:
         ppr = p._p.find(qn('w:pPr'))
         if ppr is None or ppr.find(qn('w:bidi')) is not None:
