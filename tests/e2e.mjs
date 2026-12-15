@@ -20,7 +20,7 @@ const shots = process.env.E2E_SHOTS || '';
 const store = mkdtempSync(path.join(tmpdir(), 'lilmod-e2e-'));
 
 const server = spawn(process.execPath, ['scripts/local-server.mjs'], {
-  env: { ...process.env, PORT: String(PORT), LILMOD_STORE_DIR: store, ADMIN_PASSWORD: PASSWORD, MAILCHIMP_API_KEY: '' },
+  env: { ...process.env, URL: 'https://lilmod.fr', PORT: String(PORT), LILMOD_STORE_DIR: store, ADMIN_PASSWORD: PASSWORD, MAILCHIMP_API_KEY: '' },
   stdio: ['ignore', 'pipe', 'inherit'],
 });
 await new Promise((resolve) => server.stdout.on('data', (d) => String(d).includes('LILMOD local') && resolve()));
@@ -203,6 +203,23 @@ try {
     await page.locator('#ig-hook').waitFor();
     await page.waitForFunction(() => document.querySelector('#ig-hook')?.value);
     assert.equal(await page.inputValue('#ig-quote'), 'L’homme a désormais dans ses mains sa destinée.');
+  });
+
+  await step('RDV Chabat : étude Word téléversée, page à imprimer', async () => {
+    await page.fill('#ch-paracha', 'Mikets');
+    await page.fill('#ch-print-title', 'Mikets – L’universalisme hébraïque');
+    await page.setInputFiles('#etude-file', 'docs/mails/Mikets_Haim.docx');
+    await page.getByText(/paragraphes/).waitFor();
+    await page.getByRole('button', { name: 'Publier l’étude sur le site' }).click();
+    await page.getByText('Étude publiée').waitFor();
+    const link = await page.inputValue('#ch-print-url');
+    assert.match(link, /\/etude\/mikets-\d{4}$/);
+    const etude = await browser.newPage();
+    await etude.goto(`${BASE}/etude/${link.split('/etude/')[1]}`);
+    await etude.getByText('Parachat Mikets').first().waitFor();
+    await etude.getByRole('button', { name: 'Imprimer' }).waitFor();
+    assert.ok((await etude.locator('article p').count()) > 10);
+    await etude.close();
   });
 
   await step('Modifier un horaire : visible immédiatement sur le site', async () => {

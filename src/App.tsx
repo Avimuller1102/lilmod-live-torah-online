@@ -19,6 +19,7 @@ const SearchPage = lazy(() => import('@/pages/MiscPages').then((m) => ({ default
 const PrivacyPage = lazy(() => import('@/pages/MiscPages').then((m) => ({ default: m.PrivacyPage })));
 const NotFoundPage = lazy(() => import('@/pages/MiscPages').then((m) => ({ default: m.NotFoundPage })));
 const AdminApp = lazy(() => import('@/admin/AdminApp'));
+const EtudePage = lazy(() => import('@/pages/EtudePage'));
 
 /** Remonte en haut à chaque page, ou fait défiler jusqu'à l'ancre demandée (#about…). */
 function ScrollManager() {
@@ -83,6 +84,14 @@ function App() {
           element={
             <Suspense fallback={<PageFallback />}>
               <AdminApp />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/etude/:slug"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <EtudePage />
             </Suspense>
           }
         />

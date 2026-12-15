@@ -9,6 +9,7 @@ import { Check, Copy, Loader2, Mail, MessageCircle, Plus, Save, Search, Send, Tr
 import { adminApi, useAdmin } from './api';
 import { Field, Panel, Pill, btn, useFlash } from './ui';
 import InstagramPanel, { type Insta } from './InstagramPanel';
+import EtudeUpload from './EtudeUpload';
 import type { Session } from './AdminApp';
 import { addDaysToKey, formatDayKey } from '../../shared/time.js';
 import { CHABBAT_DEFAULTS, emailChabbat, nextWednesdayKey, whatsappEcouter, whatsappImprimer } from '../../shared/chabbat.js';
@@ -108,11 +109,11 @@ export default function ChabbatAdmin({ session }: { session: Session }) {
     setParams(next, { replace: true });
   };
 
-  const save = async (silent = false) => {
-    if (!form) return;
+  const save = async (silent = false, next: Form | null = form) => {
+    if (!next) return;
     setBusy('save');
     try {
-      await adminApi('PUT', '/chabbat', { date, form: clean(form) });
+      await adminApi('PUT', '/chabbat', { date, form: clean(next) });
       dirty.current = false;
       if (!silent) flash.ok('Enregistré.');
     } catch (e: any) {
@@ -265,6 +266,19 @@ export default function ChabbatAdmin({ session }: { session: Session }) {
 
             <Panel title="A imprimer !">
               <div className="grid gap-3">
+                <EtudeUpload
+                  paracha={form.paracha}
+                  title={form.print.title}
+                  author={form.print.author}
+                  flashUrl={form.flashUrl}
+                  url={form.print.url}
+                  flash={flash}
+                  onPublished={({ url, paracha }) => {
+                    const next = { ...form, paracha: form.paracha || paracha, print: { ...form.print, url } };
+                    setForm(next);
+                    save(true, next);
+                  }}
+                />
                 <Field label="Lien de l'étude (bit.ly, Google Docs…)" htmlFor="ch-print-url"><input id="ch-print-url" className="field" value={form.print.url} onChange={(e) => update((f) => ({ ...f, print: { ...f.print, url: e.target.value } }))} /></Field>
                 <Field label="Auteur" htmlFor="ch-print-author"><input id="ch-print-author" className="field" value={form.print.author} onChange={(e) => update((f) => ({ ...f, print: { ...f.print, author: e.target.value } }))} /></Field>
                 <Field label="Titre de l'étude" htmlFor="ch-print-title"><input id="ch-print-title" className="field" value={form.print.title} onChange={(e) => update((f) => ({ ...f, print: { ...f.print, title: e.target.value } }))} /></Field>

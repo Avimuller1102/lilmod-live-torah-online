@@ -131,6 +131,28 @@ export const settingsSchema = z.object({
   liveSendingEnabled: z.boolean().default(false),
 });
 
+const etudeRun = z.object({
+  t: z.string().max(20000).default(''),
+  b: z.boolean().optional(),
+  i: z.boolean().optional(),
+  u: z.boolean().optional(),
+  sup: z.boolean().optional(),
+  fn: z.number().int().min(1).max(500).optional(),
+});
+const etudeParagraph = z.object({ dir: z.enum(['ltr', 'rtl']).default('ltr'), align: z.enum(['center']).optional(), runs: z.array(etudeRun).max(800) });
+/** Étude de la semaine publiée sur le site (texte structuré, jamais de HTML). */
+export const etudeSchema = z.object({
+  paracha: z.string().trim().min(1, 'Paracha manquante.').max(80),
+  title: z.string().trim().min(1, 'Titre manquant.').max(300),
+  author: text(120),
+  flashUrl: url,
+  paragraphs: z.array(etudeParagraph).min(1).max(800),
+  notes: z
+    .array(z.object({ n: z.number().int().min(1).max(500), paragraphs: z.array(etudeParagraph).max(60) }))
+    .max(300)
+    .default([]),
+});
+
 export function parse(schema, data) {
   const result = schema.safeParse(data);
   if (!result.success) {

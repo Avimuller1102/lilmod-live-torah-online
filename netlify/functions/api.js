@@ -16,6 +16,7 @@ import { getCourses, getSeries, getSettings, getTeachers, getVideos, upsertVideo
 import { fetchFeed } from '../lib/youtube.js';
 import { readJSON } from '../lib/store.js';
 import { error, json, routeParts, siteUrl } from '../lib/http.js';
+import { getEtude } from '../lib/etude.js';
 
 const CACHE_SHORT = 'public, max-age=60, stale-while-revalidate=300';
 const CACHE_MEDIUM = 'public, max-age=300, stale-while-revalidate=3600';
@@ -81,6 +82,11 @@ export default async (req) => {
       return json({ course: publicCourse(course), teacher: publicTeacher(teachers.find((t) => t.id === course.teacherId) || { id: '' }) }, { cache: CACHE_SHORT });
     }
     if (resource === 'catalog') return await catalog();
+    if (resource === 'etude' && id) {
+      const etude = await getEtude(id);
+      if (!etude) return error('Étude introuvable.', 404);
+      return json({ etude }, { cache: CACHE_SHORT });
+    }
     if (resource === 'videos' && id) {
       const videos = await getVideos();
       const video = videos.find((v) => v.id === id);

@@ -424,3 +424,15 @@
   background: var(--accent-200);
   color: var(--primary-900);
 }
+
+/* Impression (étude de la semaine) : page A4 blanche, marges du modèle */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 18mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+}

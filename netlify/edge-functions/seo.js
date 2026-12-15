@@ -37,6 +37,19 @@ async function routeMeta(url) {
   const parts = path.split('/').filter(Boolean).map(decodeURIComponent);
   const origin = url.origin;
 
+  if (parts[0] === 'etude' && parts[1]) {
+    // Étude à imprimer : visible par lien, pas encore référencée sur Google.
+    const res = await fetch(`${origin}/api/v1/etude/${encodeURIComponent(parts[1])}`);
+    if (!res.ok) return { found: false };
+    const { etude } = await res.json();
+    return {
+      found: true,
+      noindex: true,
+      title: `${etude.title} – ${etude.author || 'LILMOD'}`,
+      description: clip(`Un petit mot sur la Parachat ${etude.paracha}${etude.author ? `, par ${etude.author}` : ''}. À lire, imprimer ou télécharger en PDF.`),
+    };
+  }
+
   if (parts[0] === 'programme' && parts[1]) {
     const res = await fetch(`${origin}/api/v1/programme/${encodeURIComponent(parts[1])}`);
     if (!res.ok) return { found: false };

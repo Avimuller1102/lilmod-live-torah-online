@@ -15,6 +15,7 @@ import {
 } from '../lib/auth.js';
 import { courseSchema, parse, ruleSchema, seriesSchema, settingsSchema, teacherSchema, videoPatchSchema } from '../lib/schemas.js';
 import { buildDaily, buildWeekly, emailAction, logWhatsapp } from '../lib/comms.js';
+import { saveEtude } from '../lib/etude.js';
 import { chabbatEmail, chabbatSuggestions, chabbatVideoInfo, getChabbat, saveChabbat } from '../lib/chabbat.js';
 import * as mailchimp from '../lib/mailchimp.js';
 import { fetchAllWithApi, fetchFeed } from '../lib/youtube.js';
@@ -472,6 +473,7 @@ export default async (req) => {
     if (a === 'videos' && b && method === 'PATCH') return json({ video: await patchVideo(b, body, user) });
 
     // Envoi du mercredi « Votre RDV spécial Chabat »
+    if (a === 'etude' && !b && method === 'PUT') return json(await saveEtude(body, user, siteUrl(req)));
     if (a === 'chabbat' && !b && method === 'GET') return json(await getChabbat(url.searchParams.get('date')));
     if (a === 'chabbat' && !b && method === 'PUT') return json(await saveChabbat(body, user));
     if (a === 'chabbat' && b === 'video' && method === 'POST') return json(await chabbatVideoInfo(body));

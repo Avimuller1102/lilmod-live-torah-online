@@ -10,6 +10,7 @@
 import { courseTiming, localDateKey, zonedParts, zonedTimeToUtc, TZ_FRANCE } from '../../shared/time.js';
 import { getCourses, getSeries, getSettings, log, saveCourses, upsertVideos } from '../lib/data.js';
 import { fetchFeed } from '../lib/youtube.js';
+import { readJSON, writeJSON } from '../lib/store.js';
 import { buildDaily, emailAction, findComm } from '../lib/comms.js';
 import { mailchimpConfigured } from '../lib/mailchimp.js';
 
@@ -17,9 +18,15 @@ export async function runHourly(now = new Date()) {
   const report = {};
   try {
     report.videos = await upsertVideos(await fetchFeed());
+    await writeJSON('videos-sync-state', { failures: 0, lastOk: now.toISOString() });
   } catch (e) {
     report.videosError = e.message;
-    await log('tâche.vidéos.erreur', { error: e.message }, { level: 'error' });
+    // Panne passagère de YouTube : on ne signale une erreur qu'après 3 heures d'échecs d'affilée
+    // (les vidéos manquées sont rattrapées à la synchronisation suivante, le flux contient les 15 dernières).
+    const state = (await readJSON('videos-sync-state', null)) || { failures: 0 };
+    const failures = (state.failures || 0) + 1;
+    await writeJSON('videos-sync-state', { ...state, failures });
+    if (failures >= 3) await log('tâche.vidéos.erreur', { error: e.message, failures }, { level: 'error' });
   }
 
   // Une fois par nuit (3 h, heure de France) : épisodes récents de chaque playlist / série.

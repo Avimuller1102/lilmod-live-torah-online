@@ -41,9 +41,20 @@ export async function fetchFeed({ channelId = CHANNEL_ID, playlistId = '' } = {}
   const url = playlistId
     ? `https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`
     : `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`;
-  const res = await fetch(url, { headers: { Accept: 'application/atom+xml' } });
-  if (!res.ok) throw new Error(`Flux YouTube indisponible (${res.status})`);
-  return parseFeed(await res.text());
+  // Le flux public de YouTube répond parfois 500/503 quelques minutes : on réessaie avant d'abandonner.
+  let lastError;
+  for (const wait of [0, 2000, 5000]) {
+    if (wait) await new Promise((r) => setTimeout(r, wait));
+    try {
+      const res = await fetch(url, { headers: { Accept: 'application/atom+xml', 'User-Agent': 'Mozilla/5.0 (LILMOD)' }, signal: AbortSignal.timeout(8000) });
+      if (res.ok) return parseFeed(await res.text());
+      lastError = new Error(`Flux YouTube indisponible (${res.status})`);
+      if (res.status < 500 && res.status !== 429) break; // erreur définitive (playlist supprimée…)
+    } catch (e) {
+      lastError = new Error(`Flux YouTube injoignable (${e.name === 'TimeoutError' ? 'délai dépassé' : e.message})`);
+    }
+  }
+  throw lastError;
 }
 
 function isoDuration(d) {

@@ -95,7 +95,7 @@ WhatsApp n'autorise pas les sites à publier automatiquement dans un groupe : l'
 Menu **RDV Chabat** : l'envoi habituel du mercredi à 19h00 (heure d'Israël).
 
 1. Cliquez sur **Chercher les cours de la paracha** : le site cherche sur les chaînes LILMOD, Midreshet Yehouda et Midreshet Yehouda-Manitou (et seulement celles-là) et propose ★ un cours par enseignant. **Prendre les ★** remplit les 4 lignes ; **Ajouter** prend un autre cours. Vous pouvez aussi coller un lien YouTube : le titre est lu et mis au format court (« *Rav …* – « Titre » »). Pas deux fois le même enseignant.
-2. Collez le **lien bit.ly de l'étude à imprimer**, l'auteur et le titre. (La mise en forme du Word reçu le mercredi → PDF → Drive → bit.ly se fait avec l'outil `scripts/maamar`, voir son README.)
+2. **A imprimer !** : écrivez le titre de l'étude, puis **Téléverser l'étude (Word)** avec le fichier reçu le mercredi et **Publier l'étude sur le site**. Le site la met en page (modèle LILMOD) sur une page lilmod.fr/etude/… avec les boutons « Imprimer » et « Télécharger en PDF », et remplit le lien tout seul. Cette page n'est pas référencée sur Google. (L'ancienne méthode Word → PDF → Drive → bit.ly reste possible avec `scripts/maamar`.)
 3. Facultatif : une **annonce** pour l'e-mail (événement partenaire…), le bloc SEFER.
 4. À droite : les deux messages WhatsApp **« A écouter ! »** et **« A imprimer ! »** sont prêts (bouton **Copier** ou **Ouvrir dans WhatsApp**), et l'aperçu de l'e-mail.
 5. **Créer le brouillon Mailchimp**, puis **Envoyer un test**. Programmez-le pour mercredi 19h00 dans Mailchimp (ou ici si les envois réels sont autorisés).
