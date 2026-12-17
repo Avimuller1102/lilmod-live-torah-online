@@ -178,3 +178,14 @@ test('envoi du mercredi : mise en forme des titres YouTube', async () => {
   assert.equal(f('HBG-Dr Michael Gross - Paracha Mikets-Pourquoi Yoseph n`a pas envoyé de message à son père ?15.12.20').text, '« Pourquoi Yoseph n’a pas envoyé de message à son père ? »');
   assert.deepEqual(f('HBG- Dr Michael Gross-Paracha Vayechev- Est-ce que les songes comptent? 08.12.2020'), { teacher: 'Dr Michael Gross', text: '« Est-ce que les songes comptent ? »', date: '08.12.2020' });
 });
+
+test('mention du jour (jeûne) : affichée même un jour sans cours, dans WhatsApp et l’e-mail', () => {
+  const courses = [{ id: 'm', title: 'La prière de la Amida', teacherId: 'akerman', start: '2026-12-21T16:00:00.000Z', status: 'published', visibility: 'public', joinUrl: 'https://zoom.us/j/9', joinPublic: true }];
+  const opts = { teachers: [{ id: 'akerman', name: 'Rav Menahem Akerman' }], siteUrl: 'https://lilmod.fr', weekStart: '2026-12-20', dayNotes: { '2026-12-20': 'Jeûne du 10 Tevet' } };
+  const w = whatsappWeekly(courses, opts);
+  assert.match(w, /\*Du dimanche 20 au lundi 21 décembre 2026\*/);
+  assert.match(w, /📅 \*DIMANCHE 20\.12\*\n\n🕯️ \*Jeûne du 10 Tevet\*\n/);
+  assert.ok(w.indexOf('DIMANCHE 20.12') < w.indexOf('LUNDI 21.12'));
+  assert.match(emailWeekly(courses, opts).html, /Jeûne du 10 Tevet/);
+  assert.doesNotMatch(whatsappWeekly(courses, { ...opts, dayNotes: {} }), /DIMANCHE/);
+});

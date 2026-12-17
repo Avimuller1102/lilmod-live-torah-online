@@ -126,6 +126,8 @@ export const settingsSchema = z.object({
       sendTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).default('09:00'),
       title: z.string().trim().max(160).default('Programme de la semaine LILMOD et Midreshet Yehouda-Manitou'),
       posters: z.record(z.string().regex(/^\d{4}-\d{2}-\d{2}$/), localUrl).default({}),
+      // Mention d'un jour (jeûne, fête…) affichée dans le programme : { '2026-12-20': 'Jeûne du 10 Tevet' }
+      dayNotes: z.record(z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.string().trim().max(80)).default({}),
     })
     .prefault({}),
   liveSendingEnabled: z.boolean().default(false),

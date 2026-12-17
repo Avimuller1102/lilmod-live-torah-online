@@ -197,9 +197,16 @@ async function importProgramme({ text, apply = false, status = 'draft', createRu
 
   const now = new Date().toISOString();
   // Organisateur absent du texte (ex. message WhatsApp) : on reprend le dernier connu pour cet intervenant.
-  const lastOrganizer = (teacherId) =>
-    [...courses].filter((c) => c.teacherId === teacherId && c.organizer).sort((a, b) => String(b.start).localeCompare(String(a.start)))[0]?.organizer ||
-    rules.find((r) => r.teacherId === teacherId && r.organizer)?.organizer || '';
+  // Ordre de préférence : même intervenant le même jour de la semaine (ex. Rav Akerman : lundi LILMOD,
+  // mercredi Midreshet), puis même intervenant, puis même salle Zoom (nouvel intervenant).
+  const zoomId = (u) => String(u || '').match(/\/j\/(\d+)/)?.[1] || '';
+  const latest = (pred) =>
+    [...courses].filter((c) => c.organizer && pred(c)).sort((a, b) => String(b.start).localeCompare(String(a.start)))[0]?.organizer || '';
+  const lastOrganizer = (teacherId, date = '', joinUrl = '') =>
+    (teacherId && date && latest((c) => c.teacherId === teacherId && c.start && weekdayOfKey(localDateKey(c.start)) === weekdayOfKey(date))) ||
+    (teacherId && latest((c) => c.teacherId === teacherId)) ||
+    rules.find((r) => teacherId && r.teacherId === teacherId && r.organizer)?.organizer ||
+    (zoomId(joinUrl) && latest((c) => zoomId(c.joinUrl) === zoomId(joinUrl))) || '';
   const newTeachers = [];
   const created = [];
   const createdRules = [];
@@ -216,7 +223,7 @@ async function importProgramme({ text, apply = false, status = 'draft', createRu
     const base = {
       title: item.title, description: '', teacherId, seriesId: '', category: item.category || '', timezone: item.timezone,
       platform: /zoom\.us/i.test(item.joinUrl) ? 'zoom' : /youtu/i.test(item.joinUrl) ? 'youtube' : 'other',
-      joinUrl: item.joinUrl, joinPublic: true, visibility: 'public', thumbnail: '', organizer: item.organizer || lastOrganizer(teacherId),
+      joinUrl: item.joinUrl, joinPublic: true, visibility: 'public', thumbnail: '', organizer: item.organizer || lastOrganizer(teacherId, item.date, item.joinUrl),
     };
     let courseId = makeId('c');
     let recurrenceId = '';
@@ -502,6 +509,7 @@ export default async (req) => {
           .map(({ id, title, start, teacherId, organizer }) => ({ id, title, start, teacherId, organizer })),
         teachers: (await getTeachers()).map(({ id, name, shortName }) => ({ id, name, shortName })),
         poster: kind === 'weekly' ? (await getSettings()).weekly?.posters?.[built.weekStart] || '' : '',
+        dayNotes: built.dayNotes || {},
         history: comms.filter((x) => x.key.startsWith(built.key)),
       });
     }

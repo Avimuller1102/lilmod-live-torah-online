@@ -36,6 +36,17 @@ async function publishedCoursesBetween(fromKey, toKey) {
   return courses.filter((c) => isPublicCourse(c) && Date.parse(c.start) >= from && Date.parse(c.start) < to);
 }
 
+/** Mentions du jour (jeûne, fête…) de la semaine qui commence le dimanche `start`. */
+export function weekDayNotes(settings, start) {
+  const all = settings.weekly?.dayNotes || {};
+  const out = {};
+  for (let i = 0; i < 7; i++) {
+    const d = addDaysToKey(start, i);
+    if (all[d]) out[d] = all[d];
+  }
+  return out;
+}
+
 export async function buildWeekly(weekStart, site) {
   const start = weekStart || weekOf(new Date()).start;
   const [courses, teachers, settings, parasha] = await Promise.all([
@@ -45,11 +56,12 @@ export async function buildWeekly(weekStart, site) {
     fetchParasha(addDaysToKey(start, 6)),
   ]);
   const poster = settings.weekly?.posters?.[start] || '';
+  const dayNotes = weekDayNotes(settings, start);
   const opts = {
     teachers, siteUrl: site, weekStart: start, parasha, contactEmail: settings.contactEmail, whatsappUrl: settings.whatsappGroupUrl,
-    title: settings.weekly?.title, posterUrl: poster && poster.startsWith('/') ? `${site}${poster}` : poster,
+    dayNotes, title: settings.weekly?.title, posterUrl: poster && poster.startsWith('/') ? `${site}${poster}` : poster,
   };
-  return { key: `weekly:${start}`, weekStart: start, parasha, courses, email: emailWeekly(courses, opts), whatsapp: whatsappWeekly(courses, opts) };
+  return { key: `weekly:${start}`, weekStart: start, parasha, dayNotes, courses, email: emailWeekly(courses, opts), whatsapp: whatsappWeekly(courses, opts) };
 }
 
 export async function buildDaily(dayKey, site) {

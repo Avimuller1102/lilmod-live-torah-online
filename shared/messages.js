@@ -46,9 +46,9 @@ const SEP = '━━━━━━━━━━━━━━';
  * 📅 *DIMANCHE 13.12* / 👤 *Rav …* / 🎧 17h00 France (18h00 Israël) / 📘 titre / 👉 lien.
  * Chaque lien est seul sur sa ligne (pas de [texte](lien)) : WhatsApp le rend cliquable une seule fois.
  */
-export function whatsappWeekly(courses, { teachers = [], siteUrl, weekStart, parasha = '' }) {
+export function whatsappWeekly(courses, { teachers = [], siteUrl, weekStart, parasha = '', dayNotes = {} }) {
   const list = announceable(courses);
-  const days = Array.from({ length: 7 }, (_, i) => addDaysToKey(weekStart, i)).filter((d) => coursesOfDay(list, d).length);
+  const days = Array.from({ length: 7 }, (_, i) => addDaysToKey(weekStart, i)).filter((d) => coursesOfDay(list, d).length || dayNotes[d]);
   const parts = (k) => k.split('-').map(Number);
   const wd = (k) => new Date(`${k}T12:00:00Z`).getUTCDay();
   const lines = ['📚 *LILMOD – PROGRAMME DE LA SEMAINE*'];
@@ -63,6 +63,7 @@ export function whatsappWeekly(courses, { teachers = [], siteUrl, weekStart, par
   for (const day of days) {
     const [, mm, dd] = parts(day);
     lines.push(SEP, `📅 *${JOURS[wd(day)].toUpperCase()} ${String(dd).padStart(2, '0')}.${String(mm).padStart(2, '0')}*`, '');
+    if (dayNotes[day]) lines.push(`🕯️ *${dayNotes[day]}*`, '');
     for (const c of coursesOfDay(list, day)) {
       const t = teacherName(c, teachers);
       const { il, fr } = dualTimes(c.start);
@@ -173,21 +174,23 @@ ${c.organizer ? `<p style="margin:0 0 12px;font-size:12px;font-weight:bold;lette
 }
 
 function dayBlocksHtml(list, days, opts) {
+  const notes = opts.dayNotes || {};
   let body = '';
   for (const day of days) {
     const ofDay = coursesOfDay(list, day);
-    if (!ofDay.length) continue;
+    if (!ofDay.length && !notes[day]) continue;
     body += `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:20px 0 4px;border-top:1px solid ${COLORS.line}">
 <p style="margin:0;font-size:15px;font-weight:bold;text-decoration:underline;color:${COLORS.text}">${escapeHtml(formatDayKey(day))}</p>
+${notes[day] ? `<p style="margin:10px 0 ${ofDay.length ? '0' : '12px'};font-size:17px;font-weight:bold;color:${COLORS.gold}">${escapeHtml(notes[day])}</p>` : ''}
 </td></tr></table>${ofDay.map((c) => courseBlockHtml(c, opts)).join('')}`;
   }
   return body;
 }
 
-export function emailWeekly(courses, { teachers = [], siteUrl, weekStart, parasha = '', contactEmail = '', whatsappUrl = '', title = '', posterUrl = '' }) {
+export function emailWeekly(courses, { teachers = [], siteUrl, weekStart, parasha = '', contactEmail = '', whatsappUrl = '', title = '', posterUrl = '', dayNotes = {} }) {
   const list = announceable(courses);
   const days = Array.from({ length: 7 }, (_, i) => addDaysToKey(weekStart, i));
-  let body = dayBlocksHtml(list, days, { teachers, siteUrl });
+  let body = dayBlocksHtml(list, days, { teachers, siteUrl, dayNotes });
   if (!body) body = `<p style="font-size:15px;text-align:center">Le programme de la semaine sera bientôt publié sur <a href="${siteUrl}/programme/">lilmod.fr</a>.</p>`;
   const heading = title || 'Programme de la semaine LILMOD';
   return {

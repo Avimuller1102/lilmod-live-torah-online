@@ -94,7 +94,7 @@ function drawLogo(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null, o
 const hhmm = (t: string) => t.replace(':', 'H');
 const ddmm = (key: string) => `${key.slice(8, 10)}/${key.slice(5, 7)}`;
 
-export async function drawPoster(canvas: HTMLCanvasElement, { courses, teachers, weekStart }: any) {
+export async function drawPoster(canvas: HTMLCanvasElement, { courses, teachers, weekStart, dayNotes = {} }: any) {
   await Promise.all(['800 24px Inter', '700 14px Inter', '500 26px Inter'].map((f) => document.fonts.load(f).catch(() => null)));
   const teacherName = (id: string) => teachers.find((t: any) => t.id === id)?.name || '';
   const [template, ...logoList] = await Promise.all([loadImage(TEMPLATE), ...Object.values(ORG_LOGOS).map((o) => loadImage(o.src))]);
@@ -120,9 +120,32 @@ export async function drawPoster(canvas: HTMLCanvasElement, { courses, teachers,
   COLUMNS.forEach(([x0, x1], i) => {
     const day = addDaysToKey(weekStart, i);
     const list = courses.filter((c: any) => localDateKey(c.start) === day).sort((a: any, b: any) => a.start.localeCompare(b.start));
-    if (!list.length) return;
+    const note: string = dayNotes[day] || '';
+    if (!list.length && !note) return;
     const cx = (x0 + x1) / 2;
     const maxW = x1 - x0 - 18;
+
+    // Mention du jour (jeûne, fête…) en haut de la colonne, en orange.
+    let top = BODY_TOP + 14;
+    if (note) {
+      ctx.font = '800 17px Inter';
+      const nl = wrap(ctx, note.toUpperCase(), maxW, 3);
+      // Jour sans cours : la mention est centrée dans la colonne.
+      let ny = list.length ? top + 4 : (BODY_TOP + BODY_BOTTOM) / 2 - (nl.length * 17 * 1.2) / 2;
+      ctx.fillStyle = ORANGE;
+      for (const l of nl) {
+        ny += 17 * 1.2;
+        ctx.fillText(l, cx, ny);
+      }
+      ctx.strokeStyle = ORANGE;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 24, ny + 12);
+      ctx.lineTo(cx + 24, ny + 12);
+      ctx.stroke();
+      top = ny + 30;
+    }
+    if (!list.length) return;
 
     // Mise en page : on réduit légèrement les tailles si la colonne est trop remplie.
     const layout = (k: number) => {
@@ -146,12 +169,12 @@ export async function drawPoster(canvas: HTMLCanvasElement, { courses, teachers,
     };
     let k = 1;
     let L = layout(k);
-    while (L.total > BODY_BOTTOM - BODY_TOP - 16 && k > 0.6) {
+    while (L.total > BODY_BOTTOM - top - 2 && k > 0.6) {
       k -= 0.05;
       L = layout(k);
     }
 
-    let y = BODY_TOP + 14;
+    let y = top;
     for (const b of L.blocks) {
       const { f } = L;
       const org = ORG_LOGOS[b.c.organizer] ? b.c.organizer : 'LILMOD';
@@ -188,7 +211,7 @@ export default function PosterPanel({ data, weekStart, flash, onSaved }: any) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [busy, setBusy] = useState('');
   const render = useCallback(async () => {
-    if (ref.current && data) await drawPoster(ref.current, { courses: data.courses || [], teachers: data.teachers || [], weekStart });
+    if (ref.current && data) await drawPoster(ref.current, { courses: data.courses || [], teachers: data.teachers || [], weekStart, dayNotes: data.dayNotes || {} });
   }, [data, weekStart]);
   useEffect(() => {
     render();
@@ -217,7 +240,7 @@ export default function PosterPanel({ data, weekStart, flash, onSaved }: any) {
     }
   };
 
-  if (!data?.courses?.length) return null;
+  if (!data?.courses?.length && !Object.keys(data?.dayNotes || {}).length) return null;
   return (
     <div className="space-y-3">
       <canvas ref={ref} className="h-auto w-full rounded-xl border border-neutral-200 bg-white" aria-label="Affiche du programme de la semaine" role="img" />
