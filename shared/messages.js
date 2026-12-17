@@ -196,7 +196,7 @@ export function emailWeekly(courses, { teachers = [], siteUrl, weekStart, parash
   return {
     subject: heading, // objet souhaité par l'équipe : le titre seul, sans la paracha
     previewText: `${list.length} cours cette semaine, en direct d'Israël`,
-    html: emailShell({ siteUrl, preheader: `${list.length} cours cette semaine`, title: heading, subtitle: [`Semaine du ${formatDayKey(weekStart)}`, parasha && `Paracha ${parasha}`].filter(Boolean).join(' · '), body, contactEmail, whatsappUrl, posterUrl }),
+    html: emailShell({ siteUrl, preheader: `${list.length} cours cette semaine`, title: heading, subtitle: [`Semaine du ${formatDayKey(weekStart).replace(/^\p{L}/u, (ch) => ch.toLowerCase())}`, parasha && `Paracha ${parasha}`].filter(Boolean).join(' · '), body, contactEmail, whatsappUrl, posterUrl }),
     courseIds: list.map((c) => c.id),
   };
 }
